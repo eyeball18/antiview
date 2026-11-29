@@ -1,0 +1,437 @@
+import { registrableDomain, hostMatchesList, GLOBAL_EXCLUDES } from '../src/shared.js';
+
+const $ = (id) => document.getElementById(id);
+
+let state = null;
+let currentTabId = null;
+let currentHost = '';
+let currentDomain = '';
+
+async function load() {
+  state = await chrome.storage.local.get(null);
+  state.sites = state.sites || [];
+  state.stats = state.stats || {};
+  state.userHides = state.userHides || {};
+  state.blockDomains = state.blockDomains || [];
+
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  currentTabId = tab?.id ?? null;
+  try {
+    currentHost = new URL(tab.url).hostname;
+    currentDomain = registrableDomain(currentHost);
+  } catch {
+    currentHost = '';
+    currentDomain = '';
+  }
+  render();
+}
+
+const inList = (list) => hostMatchesList(currentHost, list);
+
+function isGuarded() {
+  if (state.guardEverywhere) return !inList(GLOBAL_EXCLUDES);
+  return inList(state.sites);
+}
+
+async function save(patch) {
+  Object.assign(state, patch);
+  await chrome.storage.local.set(patch);
+  render();
+}
+
+// ------------------------------------------------------------------ rendering
+
+function renderHero() {
+  $('host').textContent = currentHost || 'no page';
+
+  const guarded = isGuarded();
+  const excluded = state.guardEverywhere && inList(GLOBAL_EXCLUDES);
+  $('siteState').textContent = excluded
+    ? 'on the safe list — guard skipped here'
+    : guarded ? 'guarded — ads and popups blocked' : 'not guarded';
+  $('siteState').classList.toggle('on', guarded && !excluded);
+
+  const btn = $('toggleSite');
+  const listed = inList(state.sites);
+  btn.textContent = listed ? 'Stop guarding this site' : 'Guard this site';
+  btn.classList.toggle('off', listed);
+  btn.disabled = !currentDomain || state.guardEverywhere;
+
+  const s = state.stats[currentDomain] || { ads: 0, popups: 0 };
+  $('adCount').textContent = s.ads;
+  $('popCount').textContent = s.popups;
+
+  $('pick').disabled = !currentDomain;
+  // Saved rules are applied by the cleaner, which only runs on guarded sites —
+  // so picking on an unguarded site has to add it, or the rule would do nothing
+  // on the next visit. Say so rather than doing it silently.
+  $('pickHint').textContent = !currentDomain
+    ? 'Open a page first.'
+    : guarded
+      ? 'Point at an ad and click it. It stays hidden here from now on.'
+      : `Point at an ad and click it. This also adds ${currentDomain} to your guarded sites, so the rule still applies next visit.`;
+}
+
+function removeButton(title, onClick) {
+  const b = document.createElement('button');
+  b.className = 'rm';
+  b.textContent = '×';
+  b.title = title;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function renderHides() {
+  const hides = state.userHides[currentDomain] || [];
+  $('hideCount').textContent = hides.length ? `· ${hides.length}` : '';
+
+  const list = $('hideList');
+  list.innerHTML = '';
+
+  if (!hides.length) {
+    list.innerHTML = '<li class="empty">nothing hidden on this site</li>';
+    return;
+  }
+
+  for (const selector of hides) {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.className = 'sel';
+    label.textContent = selector;
+    label.title = selector;
+    li.append(label, removeButton('Show this again', async () => {
+      await chrome.runtime.sendMessage({
+        type: 'antiview:hide-remove',
+        domain: currentDomain,
+        selector
+      });
+      state.userHides = (await chrome.storage.local.get('userHides')).userHides || {};
+      renderHides();
+    }));
+    list.append(li);
+  }
+}
+
+function renderBlocked() {
+  const blocked = state.blockDomains;
+  $('blockCount').textContent = blocked.length ? `· ${blocked.length}` : '';
+
+  const list = $('blockList');
+  list.innerHTML = '';
+
+  if (!blocked.length) {
+    list.innerHTML = '<li class="empty">nothing blocked yet</li>';
+    return;
+  }
+
+  for (const domain of [...blocked].sort()) {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.className = 'sel';
+    label.textContent = domain;
+    label.title = domain;
+    li.append(label, removeButton('Allow this again', async () => {
+      await chrome.runtime.sendMessage({ type: 'antiview:unblock-domain', domain });
+      state.blockDomains = (await chrome.storage.local.get('blockDomains')).blockDomains || [];
+      renderBlocked();
+    }));
+    list.append(li);
+  }
+}
+
+function renderSites() {
+  $('siteCount').textContent = state.sites.length ? `· ${state.sites.length}` : '';
+
+  const list = $('siteList');
+  list.innerHTML = '';
+
+  if (!state.sites.length) {
+    list.innerHTML = '<li class="empty">no sites</li>';
+    return;
+  }
+
+  for (const site of [...state.sites].sort()) {
+    const li = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = site;
+    li.append(label, removeButton('Remove', () =>
+      save({ sites: state.sites.filter((x) => x !== site) })
+    ));
+    list.append(li);
+  }
+}
+
+function render() {
+  $('enabled').checked = state.enabled !== false;
+  $('strict').checked = !!state.strictMode;
+  $('everywhere').checked = !!state.guardEverywhere;
+  $('purge').checked = !!state.purgeHistory;
+  $('autoMirror').checked = state.autoMirror !== false;
+  $('scout').checked = state.scout !== false;
+
+  renderHero();
+  renderHides();
+  renderBlocked();
+  renderSites();
+}
+
+// ------------------------------------------------------------------ panes
+
+for (const tab of document.querySelectorAll('.seg button')) {
+  tab.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('.seg button')) {
+      other.classList.toggle('on', other === tab);
+    }
+    for (const pane of document.querySelectorAll('.pane')) {
+      pane.classList.toggle('on', pane.id === `pane-${tab.dataset.pane}`);
+    }
+  });
+}
+
+// ------------------------------------------------------------------ toggles
+
+$('enabled').addEventListener('change', (e) => save({ enabled: e.target.checked }));
+$('strict').addEventListener('change', (e) => save({ strictMode: e.target.checked }));
+$('autoMirror').addEventListener('change', (e) => save({ autoMirror: e.target.checked }));
+$('scout').addEventListener('change', (e) => save({ scout: e.target.checked }));
+
+$('purge').addEventListener('change', async (e) => {
+  if (!e.target.checked) {
+    await save({ purgeHistory: false });
+    return;
+  }
+  // must be requested straight from the click, or Chrome rejects the prompt
+  let granted = false;
+  try {
+    granted = await chrome.permissions.request({ permissions: ['history'] });
+  } catch {
+    // e.g. the manifest in this loaded copy predates optional_permissions
+    const el = $('diag');
+    el.textContent = 'history permission unavailable — reload the extension';
+    el.className = 'diag bad';
+  }
+  if (!granted) {
+    e.target.checked = false;
+    return;
+  }
+  await save({ purgeHistory: true });
+});
+
+$('everywhere').addEventListener('change', async (e) => {
+  await save({ guardEverywhere: e.target.checked });
+  if (currentTabId !== null) chrome.tabs.reload(currentTabId);
+});
+
+$('toggleSite').addEventListener('click', async () => {
+  if (!currentDomain) return;
+  const sites = inList(state.sites)
+    ? state.sites.filter((s) => !hostMatchesList(currentHost, [s]))
+    : [...state.sites, currentDomain];
+  await save({ sites });
+  if (currentTabId !== null) chrome.tabs.reload(currentTabId);
+});
+
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const value = $('addInput').value.trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/^\*\./, '').replace(/\/.*$/, '');
+  $('addInput').value = '';
+  if (!value.includes('.') || state.sites.includes(value)) return;
+  save({ sites: [...state.sites, value] });
+});
+
+$('blockForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const value = $('blockInput').value;
+  $('blockInput').value = '';
+  if (!value.trim()) return;
+  const res = await chrome.runtime.sendMessage({ type: 'antiview:block-domain', domain: value });
+  if (!res?.ok) return;
+  state.blockDomains = (await chrome.storage.local.get('blockDomains')).blockDomains || [];
+  renderBlocked();
+});
+
+$('reset').addEventListener('click', () => save({ stats: {} }));
+
+// ------------------------------------------------------------------ picker
+
+$('pick').addEventListener('click', async () => {
+  if (!currentDomain || currentTabId === null) return;
+
+  // The rule is only re-applied on guarded sites, so guarding comes first.
+  if (!isGuarded() && !state.guardEverywhere) {
+    await save({ sites: [...state.sites, currentDomain] });
+  }
+
+  await chrome.runtime.sendMessage({ type: 'antiview:start-picker', tabId: currentTabId });
+  // The popup has to go: the picker needs the pointer on the page.
+  window.close();
+});
+
+// ------------------------------------------------------------------ player options
+
+const PLAYER_DEFAULTS = {
+  hotkeys: true,
+  rememberPosition: true,
+  rememberVolume: true,
+  skipSeconds: 85,
+  seekStep: 5,
+  blockPauseOnBlur: true,
+  autoDub: false,
+  autoNext: false,
+  autoNextDelay: 6
+};
+
+const PLAYER_FIELDS = {
+  pfHotkeys: 'hotkeys',
+  pfResume: 'rememberPosition',
+  pfVolume: 'rememberVolume',
+  pfBlur: 'blockPauseOnBlur',
+  pfAutoDub: 'autoDub',
+  pfAutoNext: 'autoNext'
+};
+
+async function savePlayer(patch) {
+  const { player = {} } = await chrome.storage.local.get('player');
+  const next = { ...PLAYER_DEFAULTS, ...player, ...patch };
+  await chrome.storage.local.set({ player: next });
+  return next;
+}
+
+(async () => {
+  const { player = {} } = await chrome.storage.local.get('player');
+  const cfg = { ...PLAYER_DEFAULTS, ...player };
+
+  for (const [id, key] of Object.entries(PLAYER_FIELDS)) {
+    const el = $(id);
+    el.checked = !!cfg[key];
+    el.addEventListener('change', (e) => savePlayer({ [key]: e.target.checked }));
+  }
+
+  const skip = $('pfSkip');
+  skip.value = cfg.skipSeconds;
+  skip.addEventListener('change', () => {
+    const n = Math.max(5, Math.min(300, Number(skip.value) || PLAYER_DEFAULTS.skipSeconds));
+    skip.value = n;
+    savePlayer({ skipSeconds: n });
+  });
+})();
+
+// Proves whether the network layer is actually live in this browser session.
+// If the ruleset count is 0, the extension needs a reload on chrome://extensions.
+(async () => {
+  const el = $('diag');
+  try {
+    const sets = await chrome.declarativeNetRequest.getEnabledRulesets();
+    const active = sets.includes('adnets');
+    let matched = 0;
+    try {
+      const res = await chrome.declarativeNetRequest.getMatchedRules({});
+      matched = res?.rulesMatchedInfo?.length || 0;
+    } catch { /* feedback permission unavailable */ }
+
+    if (active) {
+      el.textContent = `network rules live · ${matched} blocked this session`;
+      el.className = 'diag good';
+    } else {
+      el.textContent = 'network rules NOT loaded — reload on chrome://extensions';
+      el.className = 'diag bad';
+    }
+  } catch {
+    el.textContent = 'could not read ruleset state';
+    el.className = 'diag bad';
+  }
+})();
+
+chrome.runtime.sendMessage({ type: 'antiview:recent' }, (res) => {
+  const list = $('recentList');
+  if (!res?.recent?.length) return;
+  list.innerHTML = '';
+
+  for (const item of res.recent) {
+    const li = document.createElement('li');
+
+    let label = item.url;
+    let site = '';
+    try {
+      const host = new URL(item.url).hostname;
+      label = host || item.url;
+      // Block the site, not the throwaway subdomain it used this time — these
+      // vendors rotate `a1.`, `go2.` and so on every single pop.
+      site = registrableDomain(host);
+    } catch { /* about:blank */ }
+
+    const name = document.createElement('span');
+    name.textContent = label;
+    // Which rule closed it — the only way to tell a real popunder from a tab
+    // that got blamed on the wrong page.
+    if (item.from) name.title = `blamed on ${item.from} (${item.why || 'opener'})`;
+
+    const time = document.createElement('span');
+    time.className = 'time';
+    time.textContent = new Date(item.at).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    // Escape hatch: if something you actually wanted got closed, reopen it here.
+    const open = document.createElement('button');
+    open.className = 'rm';
+    open.textContent = '↗';
+    open.title = 'Reopen this tab';
+    open.addEventListener('click', () => {
+      if (!/^https?:/i.test(item.url)) return;
+      chrome.tabs.create({ url: item.url });
+    });
+
+    // The whole point of this list: see what showed up, and kill it for good.
+    const block = document.createElement('button');
+    block.className = 'rm';
+    block.textContent = '⊘';
+    block.title = site ? `Never show ${site} again` : 'Nothing to block';
+    block.disabled = !site;
+    block.addEventListener('click', async () => {
+      const res = await chrome.runtime.sendMessage({
+        type: 'antiview:block-domain',
+        domain: site
+      });
+      if (!res?.ok) return;
+      block.textContent = '✓';
+      block.disabled = true;
+      block.title = `${res.domain} is blocked everywhere now`;
+      state.blockDomains = (await chrome.storage.local.get('blockDomains')).blockDomains || [];
+      renderBlocked();
+    });
+
+    li.append(name, time, block, open);
+    list.append(li);
+  }
+});
+
+// ------------------------------------------------------------------ updates
+
+// Compares this copy's version with the one on GitHub. The extension can't
+// replace its own files, so this only tells you to run update.cmd, then
+// Reload picks up whatever is on disk now.
+const REPO_MANIFEST = 'https://raw.githubusercontent.com/iooioioioi/antiview/main/manifest.json';
+
+const newer = (a, b) => {
+  const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+};
+
+(async () => {
+  const here = chrome.runtime.getManifest().version;
+  try {
+    const res = await fetch(REPO_MANIFEST, { cache: 'no-store' });
+    const { version } = await res.json();
+    if (!newer(version, here)) return;
+    $('updateTitle').textContent = `Update available · ${here} → ${version}`;
+    $('update').hidden = false;
+  } catch { /* offline, or GitHub unreachable — say nothing */ }
+})();
+
+$('reloadExt').addEventListener('click', () => chrome.runtime.reload());
+
+load();

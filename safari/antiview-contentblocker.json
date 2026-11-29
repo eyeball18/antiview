@@ -1,0 +1,2922 @@
+[
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?20rm\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?ad-maven\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adcash\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adcdnx\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adform\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?admaven\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adnimation\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adnium\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adnxs\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adplxmd\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adpushup\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adsco\\.re[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adservice\\.google\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adservme\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adskeeper\\.co\\.uk[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adskeeper\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adsterra\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adsterranetwork\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adsyield\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adtng\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?adtval\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aduptech\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?advertserve\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?amazon-adsystem\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bidgear\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bidswitch\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bidtellect\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bidvertiser\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bongacash\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?bttrack\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?casalemedia\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?chatterblocker\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?clickadu\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?clickaine\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?coin-hive\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?coinhive\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?cointraffic\\.io[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?coinzilla\\.io[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?coinzillatag\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?contextweb\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?creativecdn\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?criteo\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?criteo\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?cryptaloot\\.pro[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?crypto-loot\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?decafeligiblyhad\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?doubleclick\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?dstimaariracon\\.org[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?dt07\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?effectiveratecpm\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?engageya\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exdynsrv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exitmonetization\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exoclick\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exoclick\\.link[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exoclick\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?exosrv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?galaksion\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?go\\.pub2srv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?googleadservices\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?googlesyndication\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?highperformanceformat\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hilltopads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hilltopads\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?histats\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hotjar\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?inpagepush\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?jsc\\.mgid\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?jsecoin\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?juicyads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?juicyads\\.rocks[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kadam\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?ladsp\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?lijit\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?linkbux\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?luckyads\\.pro[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?luckyforbet\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mediavine\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mellowads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mgid\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?moatads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?monetag\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mypcbackup\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?nativeroll\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?netseer\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?nsyndication\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?nucmhydicaw\\.in[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?oldvent\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onaudience\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onclckds\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onclickalgo\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onclickmax\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onclicksuper\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?onthe\\.io[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?openx\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?outbrain\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?oxproxy\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?pemsrv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?plugrush\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?popads\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?popcash\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?popmyads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?poptm\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?popunder\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?popunderjs\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?profitableratecpm\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?propellerads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?propellerclick\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?propellernet\\.co\\.uk[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?propu\\.sh[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?pubfuture-ad\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?pubmatic\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?pushnative\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?quantserve\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?realsrv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?revcontent\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?richaudience\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?rtmark\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?rubiconproject\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?runative-syndicate\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?sape\\.ru[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?scorecardresearch\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?servicer\\.mgid\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?sharethrough\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?smartadserver\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?smartyads\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?statcounter\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?stpd\\.cloud[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?sunmedia\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?taboola\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?teads\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?trafficfactory\\.biz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?trafficjunky\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?trafficshop\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?trafficstars\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?tsyndicate\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?twinrdsrv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?undertone\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidoomy\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vignette\\.monetag\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?waframedia5\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?webminepool\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?widgetsclub\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?xbtrck\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?yieldmo\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?yllix\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zedo\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zeroredirect\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zeroredirect1\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zonatelevision\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zoomdirect\\.com\\.au[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/popunder",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/popup\\.js",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/pop\\.js",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "popunder\\.js",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/adframe",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/ad-frame",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/banner_ad",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/ads\\.js",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/adsbygoogle",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\/prebid",
+      "url-filter-is-case-sensitive": false,
+      "resource-type": [
+        "script",
+        "raw"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(org|com|net)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(info|biz|in)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(us|cc|pro)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{12,}\\.(org|com|net|info|biz|in|us|cc|pro)/[0-9][0-9][0-9][0-9][0-9]*/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[^/]+/(extension|addon|plugin)[-_]?(recommended|install|update|required)",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[^/]+/[^/]*(chrome|firefox|browser)[-_]?(update|alert|warning|critical)",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(xyz|top|icu|cfd|sbs|cyou)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(click|monster|quest|bond|autos|lat)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(beauty|hair|rest|makeup|skin|space)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(fun|link|life|club|online|site)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(website|host|press|buzz|surf|bar)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(work|men|loan|download|racing|win)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{8,}\\.(date|stream|review|science|gdn)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(xyz|top|icu)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(cfd|sbs|cyou)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(click|monster|quest)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(bond|autos|lat)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(beauty|hair|rest)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(makeup|skin|space)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(fun|link|life)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(club|online|site)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(website|host|press)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(buzz|surf|bar)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(work|men|loan)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(download|racing|win)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(date|stream|review)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://[a-z]{10,}\\.(science|gdn)/([A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*|[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*)/?$",
+      "resource-type": [
+        "document"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": ".*"
+    },
+    "action": {
+      "type": "css-display-none",
+      "selector": ".ads, .ad-container, .adsbox, .ad-banner, .banner-ads, [id^=\"ad_\"], [id^=\"ads_\"], ins.adsbygoogle, #ad_top, #ad_bottom, .pop-overlay, .ad-overlay"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?9anime\\.pe[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?9anime\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?9animetv\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?allanime\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?allmanga\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anicrush\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeblkom\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animedao\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animefire\\.plus[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeflix\\.app[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeflix\\.gg[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeflix\\.live[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeflix\\.mobi[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeflv\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animegg\\.org[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeheaven\\.me[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animekai\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animekai\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animenosub\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeonsen\\.xyz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeowl\\.live[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeowl\\.me[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animepahe\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animepahe\\.org[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animepahe\\.ru[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animesail\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animesonlinecc\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animesorion\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animesuge\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animesuge\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeunity\\.so[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animeworld\\.so[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?animez\\.org[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniplay\\.lol[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anitaku\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anitaku\\.pe[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anitaku\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwatch\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwatch\\.cx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwatch\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwatchtv\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwave\\.se[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniwave\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?aniworld\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anix\\.ac[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anix\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?anroll\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?awish\\.pro[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?betteranime\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?d000d\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?dhcplay\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?dood\\.li[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?dood\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?doodstream\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?embed\\.su[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?filemoon\\.sx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?filemoon\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?franime\\.fr[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?gogo-play\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?gogoanime\\.by[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?gogoanime\\.org\\.vc[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?gogoanime3\\.co[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?gogoanimes\\.fi[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?goone\\.pro[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?goyabu\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hahomav\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.cx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.gs[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.is[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.mn[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.nz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.pe[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.sx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianime\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianimeqq\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianimes\\.se[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianimez\\.is[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?hianimez\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kaido\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kickassanime\\.am[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kickassanime\\.mx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kwik\\.cx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?kwik\\.si[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?lulustream\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mcloud\\.bz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?megacloud\\.blog[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?megacloud\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?megaplay\\.buzz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?miruro\\.online[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?miruro\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mixdrop\\.ag[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mixdrop\\.co[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?moonplayer\\.top[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?mp4upload\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?multiembed\\.mov[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?otakustv\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?playerx\\.stream[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?putlocker\\.pe[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?rabbitstream\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?rapid-cloud\\.co[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?sflix\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?smashystream\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?streamtape\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?streamwish\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?streamwish\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?tioanime\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?upstream\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidbinge\\.dev[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vide0\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidlink\\.pro[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidmoly\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidplay\\.site[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidsrc\\.me[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidsrc\\.net[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidsrc\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vidsrc\\.xyz[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?voe\\.sx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?voiranime\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?vtube\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?watchanimeworld\\.in[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?yourupload\\.com[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?yugenanime\\.sx[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?yugenanime\\.tv[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([^/]*\\.)?zoro\\.to[:/]",
+      "url-filter-is-case-sensitive": false
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  }
+]

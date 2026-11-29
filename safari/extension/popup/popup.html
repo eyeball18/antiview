@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>Antiview</title>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="dot"></span>
+        <h1>Antiview</h1>
+      </div>
+      <label class="switch" title="Enable or disable everything">
+        <input type="checkbox" id="enabled" />
+        <span class="track"><span class="knob"></span></span>
+      </label>
+    </header>
+
+    <!-- current site ------------------------------------------------------- -->
+    <section class="card hero">
+      <div class="hero-top">
+        <div class="hero-text">
+          <div class="host" id="host">—</div>
+          <div class="state" id="siteState">not guarded</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="adCount">0</b><span>ads</span></div>
+          <div class="stat"><b id="popCount">0</b><span>popups</span></div>
+        </div>
+      </div>
+      <button id="toggleSite" class="btn">Guard this site</button>
+      <button id="pick" class="btn tinted">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        Hide an element
+      </button>
+      <p class="pick-hint" id="pickHint">Point at an ad and click it. It stays hidden here from now on.</p>
+    </section>
+
+    <!-- panes -------------------------------------------------------------- -->
+    <div class="seg" role="tablist">
+      <button role="tab" class="on" data-pane="blocking">Blocking</button>
+      <button role="tab" data-pane="player">Player</button>
+      <button role="tab" data-pane="lists">Lists</button>
+    </div>
+
+    <!-- blocking ----------------------------------------------------------- -->
+    <div class="pane on" id="pane-blocking">
+      <p class="label">Automatic</p>
+      <section class="card">
+        <label class="row">
+          <span class="row-text">
+            <strong>Follow mirrors</strong>
+            <em>Guards hianime.nz on sight because hianime.to is on your list</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="autoMirror" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <strong>Offer on new sites</strong>
+            <em>Shows a prompt in the page when a streaming site isn't guarded</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="scout" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+      </section>
+
+      <p class="label">Strength</p>
+      <section class="card">
+        <label class="row">
+          <span class="row-text">
+            <strong>Guard every site</strong>
+            <em>May break sign-in popups outside the built-in safe list</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="everywhere" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <strong>Strict mode</strong>
+            <em>Blocks every unsolicited tab, even same-site. Your own
+              ctrl and middle clicks still work.</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="strict" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <strong>Clear blocked popups from history</strong>
+            <em>Deletes only the URLs Antiview blocked</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="purge" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+      </section>
+    </div>
+
+    <!-- player ------------------------------------------------------------- -->
+    <div class="pane" id="pane-player">
+      <p class="label">Watching</p>
+      <section class="card">
+        <label class="row">
+          <span class="row-text"><strong>Prefer dub</strong>
+            <em>Clicks the dub option when the site clearly offers one</em></span>
+          <span class="switch"><input type="checkbox" id="pfAutoDub" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
+          <span class="row-text"><strong>Auto-play next episode</strong>
+            <em>Counts down when an episode ends — Esc cancels</em></span>
+          <span class="switch"><input type="checkbox" id="pfAutoNext" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
+          <span class="row-text"><strong>Resume where you left off</strong>
+            <em>Saved per episode</em></span>
+          <span class="switch"><input type="checkbox" id="pfResume" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
+          <span class="row-text"><strong>Remember volume</strong>
+            <em>Across episodes and sites</em></span>
+          <span class="switch"><input type="checkbox" id="pfVolume" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
+          <span class="row-text"><strong>Keep playing in background</strong>
+            <em>Stops the player pausing on tab switch</em></span>
+          <span class="switch"><input type="checkbox" id="pfBlur" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
+          <span class="row-text"><strong>Keyboard shortcuts</strong>
+            <em>Work inside embedded players too</em></span>
+          <span class="switch"><input type="checkbox" id="pfHotkeys" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <div class="row">
+          <span class="row-text"><strong>Skip-intro jump</strong></span>
+          <span class="stepper">
+            <input type="number" id="pfSkip" min="5" max="300" step="5" />
+            <span class="unit">sec</span>
+          </span>
+        </div>
+      </section>
+
+      <p class="label">Shortcuts</p>
+      <section class="card">
+        <ul class="keys">
+          <li><kbd>space</kbd><span>play / pause</span></li>
+          <li><kbd>← →</kbd><span>seek 5s</span></li>
+          <li><kbd>J L</kbd><span>seek 10s</span></li>
+          <li><kbd>↑ ↓</kbd><span>volume</span></li>
+          <li><kbd>S</kbd><span>skip intro</span></li>
+          <li><kbd>F</kbd><span>fullscreen</span></li>
+          <li><kbd>P</kbd><span>picture in picture</span></li>
+          <li><kbd>C</kbd><span>cinema mode</span></li>
+          <li><kbd>M</kbd><span>mute</span></li>
+          <li><kbd>, .</kbd><span>speed</span></li>
+          <li><kbd>/</kbd><span>reset speed</span></li>
+          <li><kbd>⇧S</kbd><span>save frame</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- lists -------------------------------------------------------------- -->
+    <div class="pane" id="pane-lists">
+      <p class="label">Hidden here <span id="hideCount" class="count"></span></p>
+      <section class="card">
+        <ul id="hideList" class="list"><li class="empty">nothing hidden on this site</li></ul>
+      </section>
+
+      <p class="label">Guarded sites <span id="siteCount" class="count"></span></p>
+      <section class="card">
+        <ul id="siteList" class="list"></ul>
+        <form id="addForm" class="row add">
+          <input id="addInput" type="text" placeholder="new-anime-site.to" spellcheck="false" />
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <p class="label">Never show again <span id="blockCount" class="count"></span></p>
+      <section class="card">
+        <ul id="blockList" class="list"></ul>
+        <form id="blockForm" class="row add">
+          <input id="blockInput" type="text" placeholder="popunder-site.com" spellcheck="false" />
+          <button type="submit">Block</button>
+        </form>
+        <p class="hint">Blocked everywhere — the domain can't load and can't open a tab.</p>
+      </section>
+
+      <p class="label">Blocked tabs</p>
+      <section class="card">
+        <ul id="recentList" class="list"><li class="empty">nothing yet</li></ul>
+      </section>
+    </div>
+
+    <footer>
+      <div class="diag" id="diag">checking network layer…</div>
+      <button id="reset" class="ghost">Reset counters</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

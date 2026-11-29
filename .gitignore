@@ -1,0 +1,4 @@
+# written by Chrome/Edge when the extension is loaded
+_metadata/
+node_modules/
+*.zip
