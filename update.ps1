@@ -1,14 +1,54 @@
 # Downloads the latest Antiview from GitHub and copies it over this folder.
 # Your settings live in the browser, not here, so nothing of yours is lost.
+#
+# It also (re)registers the small helper in updater/ that lets the popup's
+# Update button do all of this with one click. That part is per-user, needs no
+# admin rights, and only ever runs this same script.
+#
+#   -Json   print one JSON line instead of text (used by the helper)
+param([switch]$Json)
+
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'   # also makes the download ~10x faster
 $repo = 'iooioioioi/antiview'
 $here = $PSScriptRoot
-$tmp  = Join-Path $env:TEMP ('antiview-update-' + [guid]::NewGuid())
+$hostName = 'com.antiview.updater'
 
+function Say($text, $color = 'Gray') { if (-not $Json) { Write-Host $text -ForegroundColor $color } }
+
+# Chrome/Edge name an unpacked extension after a hash of its folder path, so the
+# helper can be told exactly which extension may call it without asking you.
+function Get-UnpackedId($path) {
+  $p = (Resolve-Path $path).Path.TrimEnd('\')
+  $p = $p.Substring(0, 1).ToUpper() + $p.Substring(1)
+  $hash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::Unicode.GetBytes($p))
+  -join ($hash[0..15] | ForEach-Object { [char](97 + ($_ -shr 4)); [char](97 + ($_ -band 15)) })
+}
+
+function Register-Helper {
+  $id = Get-UnpackedId $here
+  $manifest = Join-Path $here 'updater\host.json'
+  @{
+    name            = $hostName
+    description     = 'Antiview one-click updater'
+    path            = 'host.cmd'
+    type            = 'stdio'
+    allowed_origins = @("chrome-extension://$id/")
+  } | ConvertTo-Json | Set-Content $manifest -Encoding ascii
+
+  foreach ($browser in 'Google\Chrome', 'Microsoft\Edge') {
+    $key = "HKCU:\Software\$browser\NativeMessagingHosts\$hostName"
+    New-Item $key -Force | Out-Null
+    Set-ItemProperty $key -Name '(default)' -Value $manifest
+  }
+}
+
+$result = @{ ok = $false }
+$tmp = Join-Path $env:TEMP ('antiview-update-' + [guid]::NewGuid())
 try {
   New-Item -ItemType Directory $tmp | Out-Null
   $zip = Join-Path $tmp 'main.zip'
-  Write-Host "Downloading latest from github.com/$repo ..."
+  Say "Downloading latest from github.com/$repo ..."
   Invoke-WebRequest "https://github.com/$repo/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing
   Expand-Archive $zip -DestinationPath $tmp
   $src = Get-ChildItem $tmp -Directory | Select-Object -First 1
@@ -17,11 +57,18 @@ try {
   $new = (Get-Content (Join-Path $src.FullName 'manifest.json') -Raw | ConvertFrom-Json).version
 
   Copy-Item (Join-Path $src.FullName '*') $here -Recurse -Force
-  Write-Host ""
-  Write-Host "Updated: $old -> $new" -ForegroundColor Green
-  Write-Host "Now open the Antiview popup and press Reload (or reload it on edge://extensions)."
+  Register-Helper
+
+  $result = @{ ok = $true; from = $old; to = $new }
+  Say ""
+  Say "Updated: $old -> $new" 'Green'
+  Say "One-click updates are set up: next time just press Update in the popup."
+  Say "Now open the Antiview popup and press Reload (or reload it on edge://extensions)."
 } catch {
-  Write-Host "Update failed: $_" -ForegroundColor Red
+  $result = @{ ok = $false; error = "$_" }
+  Say "Update failed: $_" 'Red'
 } finally {
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
+
+if ($Json) { $result | ConvertTo-Json -Compress }

@@ -31,6 +31,14 @@
   let cfg = { ...DEFAULTS };
   let cinemaOn = false;
 
+  // Cross-frame state. A frame with a <video> announces itself up the chain, so
+  // the top frame knows (a) hotkeys have something to act on and (b) which
+  // iframe element holds the player. The top frame answers with its own URL,
+  // which is the only stable per-episode key: embed URLs carry throwaway tokens.
+  let childVideoFrame = null;   // the <iframe> here that leads to a video, if any
+  let topUrl = isTop ? location.href : null;
+  let topUrlWaiters = [];
+
   chrome.storage.local.get({ player: DEFAULTS }, (res) => {
     cfg = { ...DEFAULTS, ...(res.player || {}) };
     // settings arrive after the first scan, so give autodub its chance now
@@ -89,7 +97,12 @@
         transition: 'opacity .12s ease',
         boxShadow: '0 6px 24px rgba(0,0,0,.45)'
       });
-      (document.body || document.documentElement).append(toastEl);
+    }
+    // In fullscreen only the fullscreen element's subtree is drawn, so a toast
+    // on <body> would be invisible exactly when hotkeys are used most.
+    const host = document.fullscreenElement || document.body || document.documentElement;
+    if (toastEl.parentNode !== host) {
+      host.append(toastEl);
     }
     toastEl.textContent = text;
     toastEl.style.opacity = '1';
@@ -147,7 +160,8 @@
         return true;
 
       case 'fullscreen': {
-        const target = v.closest('div, section') || v;
+        // Prefer the site's player container (keeps its controls and subtitles).
+        const target = v.closest('[class*="player" i], [id*="player" i]') || v.closest('div, section') || v;
         if (document.fullscreenElement) document.exitFullscreen();
         else (target.requestFullscreen ? target : v).requestFullscreen?.().catch(() => {
           v.requestFullscreen?.().catch(() => {});
@@ -159,7 +173,11 @@
         if (document.pictureInPictureElement) {
           document.exitPictureInPicture().catch(() => {});
         } else {
-          v.requestPictureInPicture?.().then(() => toast('picture-in-picture')).catch(() => {});
+          // Needs a key press *in this frame*: one forwarded from the page above
+          // doesn't count, so say how to make it work rather than failing silently.
+          v.requestPictureInPicture?.()
+            .then(() => toast('picture-in-picture'))
+            .catch(() => toast('click the video once, then press P'));
         }
         return true;
 
@@ -239,7 +257,22 @@
 
   // ---------------------------------------------------------------- resume + volume
 
-  const positionKey = () => 'pos:' + location.href.split('#')[0].slice(0, 300);
+  const positionKey = () => 'pos:' + (topUrl || location.href).split('#')[0].slice(0, 300);
+
+  // Resolves with the top page's URL, or after a short wait with whatever we have.
+  function whenTopUrl() {
+    if (topUrl) return Promise.resolve();
+    return new Promise((resolve) => {
+      topUrlWaiters.push(resolve);
+      setTimeout(resolve, 1500);
+    });
+  }
+
+  function announceVideo() {
+    if (isTop || announceVideo.done) return;
+    announceVideo.done = true;
+    try { window.parent.postMessage({ __antiviewHasVideo: 1 }, '*'); } catch { /* detached */ }
+  }
 
   function wireVideo(v) {
     if (v.__antiviewWired) return;
@@ -254,7 +287,7 @@
       });
     }
 
-    if (cfg.rememberPosition) {
+    if (cfg.rememberPosition) whenTopUrl().then(() => {
       const key = positionKey();
 
       chrome.storage.local.get(key, (res) => {
@@ -280,13 +313,15 @@
       });
 
       v.addEventListener('ended', () => chrome.storage.local.remove(key));
-    }
+    });
 
     v.addEventListener('ended', onEnded);
   }
 
   function scanVideos() {
-    document.querySelectorAll('video').forEach(wireVideo);
+    const videos = document.querySelectorAll('video');
+    if (videos.length) announceVideo();
+    videos.forEach(wireVideo);
     autoDub();
   }
 
@@ -317,6 +352,13 @@
     return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
   }
 
+  // Space on a focused button already clicks it; toggling too would undo it.
+  const isButton = (el) => !!el?.closest?.('button, [role="button"], a[href]');
+
+  // Only take keys when there is a player to act on. Without this, space and the
+  // arrows stopped scrolling on every page of a guarded site, player or not.
+  const hasPlayer = () => !!childVideoFrame || !!document.querySelector('video');
+
   function broadcast(cmd, arg) {
     for (const frame of document.querySelectorAll('iframe')) {
       try {
@@ -330,7 +372,10 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (isTyping(e.target)) return;
 
+    if (!hasPlayer()) return;
+
     const key = e.key.toLowerCase();
+    if (key === ' ' && isButton(e.target)) return;
 
     if (key === 'c' && !e.shiftKey) {
       e.preventDefault();
@@ -352,11 +397,55 @@
     if (cmd === 'seek') arg = base * cfg.seekStep;   // j/l use a doubled step
 
     e.preventDefault();
-    e.stopPropagation();
+    // Immediate: the embed's own player often listens on window too, and two
+    // handlers toggling play on one key press cancel each other out.
+    e.stopImmediatePropagation();
+
+    // Fullscreen needs the key press in the frame that asks. A forwarded key has
+    // none, so from up here fullscreen the iframe element itself instead.
+    if (cmd === 'fullscreen' && !document.querySelector('video') && childVideoFrame) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else childVideoFrame.requestFullscreen?.().catch(() => {});
+      return;
+    }
 
     // handle locally if this frame owns the video, otherwise pass it down
     if (!apply(cmd, arg)) broadcast(cmd, arg);
   }, true);
+
+  // ---------------------------------------------------------------- frame handshake
+
+  window.addEventListener('message', (e) => {
+    const data = e.data;
+    if (!data) return;
+
+    if (data.__antiviewHasVideo) {
+      const frame = [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+      if (!frame) return;
+      childVideoFrame = frame;
+      if (isTop) {
+        try { e.source.postMessage({ __antiviewTopUrl: location.href }, '*'); } catch { /* gone */ }
+      } else {
+        announceVideo.done = false;   // relay: the frame above needs to know too
+        announceVideo();
+        if (topUrl) try { e.source.postMessage({ __antiviewTopUrl: topUrl }, '*'); } catch { /* gone */ }
+      }
+      return;
+    }
+
+    if (typeof data.__antiviewTopUrl === 'string' && !isTop && e.source === window.parent) {
+      topUrl = data.__antiviewTopUrl;
+      topUrlWaiters.forEach((fn) => fn());
+      topUrlWaiters = [];
+      broadcastTopUrl();
+    }
+  });
+
+  function broadcastTopUrl() {
+    for (const frame of document.querySelectorAll('iframe')) {
+      try { frame.contentWindow?.postMessage({ __antiviewTopUrl: topUrl }, '*'); } catch { /* gone */ }
+    }
+  }
 
   window.addEventListener('message', (e) => {
     const data = e.data;

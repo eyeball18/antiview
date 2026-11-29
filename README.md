@@ -15,12 +15,16 @@ on the current site.
 
 ## Updating
 
-Double-click **`update.cmd`** in the extension folder. It downloads the latest
-version from GitHub and copies it over the folder. Your settings live in the
-browser, so nothing of yours is lost. Then press **Reload** in the popup, or
-reload it on `chrome://extensions` / `edge://extensions`.
+When GitHub has a newer version, the popup shows an **Update available** card.
+Press **Update**: it downloads the new files, copies them over the folder and
+restarts the extension. Your settings live in the browser, so nothing is lost.
 
-The popup shows an "Update available" card when GitHub has a newer version.
+The very first time, double-click **`update.cmd`** in the extension folder
+instead. Besides updating, it sets up the small helper in `updater/` that the
+button needs. An extension can't rewrite its own files, so the button asks that
+helper, through Chrome/Edge native messaging, to run `update.ps1`. That is the
+only thing it will run. It is registered for your Windows user only (no admin),
+and only this extension's ID may call it.
 
 ## How it works
 

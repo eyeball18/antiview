@@ -477,10 +477,36 @@ async function autoGuardMirror(tabId, url) {
 }
 
 chrome.webNavigation.onCommitted.addListener((details) => {
-  if (details.frameId !== 0) return;
   if (!/^https?:/i.test(details.url)) return;
-  autoGuardMirror(details.tabId, details.url);
+  if (details.frameId === 0) autoGuardMirror(details.tabId, details.url);
+  else injectIntoFrame(details.tabId, details.frameId, details.url);
 });
+
+// The <video> almost always lives in an embed iframe, and embed hosts rotate
+// faster than PLAYER_HOSTS can be kept up to date. A frame on a host the static
+// registration doesn't cover used to get no scripts at all: hotkeys were dead,
+// resume never fired, and the embed's own popunders ran unguarded. So every
+// subframe of a guarded tab gets the scripts here, the moment it commits.
+async function injectIntoFrame(tabId, frameId, url) {
+  let host;
+  try { host = new URL(url).hostname; } catch { return; }
+
+  const { enabled, sites, guardEverywhere } = await getState();
+  if (!enabled || guardEverywhere) return;               // everywhere = already registered
+  if (hostMatchesList(host, [...sites, ...PLAYER_HOSTS])) return;   // ditto
+  if (!(await domainOfTab(tabId))) return;               // tab isn't a guarded site
+
+  const target = { tabId, frameIds: [frameId] };
+  try {
+    // Each script bails on a second run, so a race with the static registration is harmless.
+    await chrome.scripting.executeScript({
+      target, files: ['src/popup-guard.js'], world: 'MAIN', injectImmediately: true
+    });
+    await chrome.scripting.executeScript({
+      target, files: ['src/cleaner.js', 'src/player.js'], injectImmediately: true
+    });
+  } catch { /* frame navigated away, or about:/chrome: content */ }
+}
 
 async function noteTab(tabId, url) {
   const { enabled, sites, guardEverywhere } = await getState();
@@ -904,6 +930,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         });
         sendResponse({ ok: true });
         break;
+      }
+
+      // One-click update: the helper in updater/ downloads and copies the new
+      // files, then a reload picks them up. Done here rather than in the popup,
+      // which closes the moment you click anywhere else.
+      case 'antiview:self-update': {
+        chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
+          const err = chrome.runtime.lastError;
+          if (err) { sendResponse({ ok: false, setup: true, error: err.message }); return; }
+          sendResponse(res || { ok: false, error: 'no reply' });
+          if (res?.ok) setTimeout(() => chrome.runtime.reload(), 300);
+        });
+        return true;
       }
 
       case 'antiview:recent': {

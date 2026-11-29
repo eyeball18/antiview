@@ -410,9 +410,9 @@ chrome.runtime.sendMessage({ type: 'antiview:recent' }, (res) => {
 
 // ------------------------------------------------------------------ updates
 
-// Compares this copy's version with the one on GitHub. The extension can't
-// replace its own files, so this only tells you to run update.cmd, then
-// Reload picks up whatever is on disk now.
+// Compares this copy's version with the one on GitHub. An extension can't
+// replace its own files, so the Update button asks the helper that update.cmd
+// installs (updater/) to do it, then the worker reloads the extension.
 const REPO_MANIFEST = 'https://raw.githubusercontent.com/iooioioioi/antiview/main/manifest.json';
 
 const newer = (a, b) => {
@@ -432,6 +432,24 @@ const newer = (a, b) => {
   } catch { /* offline, or GitHub unreachable — say nothing */ }
 })();
 
-$('reloadExt').addEventListener('click', () => chrome.runtime.reload());
+$('updateBtn').addEventListener('click', async () => {
+  const btn = $('updateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Updating…';
+  $('updateBody').textContent = 'Downloading from GitHub…';
+
+  const res = await chrome.runtime.sendMessage({ type: 'antiview:self-update' });
+
+  if (res?.ok) {
+    // the worker reloads the extension a moment from now, which closes this popup
+    $('updateBody').textContent = `Updated to ${res.to}. Restarting…`;
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = 'Retry';
+  $('updateBody').textContent = res?.setup
+    ? 'One-time setup: double-click update.cmd in the Antiview folder. After that, this button does it all.'
+    : `Update failed: ${res?.error || 'unknown error'}`;
+});
 
 load();
