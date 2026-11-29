@@ -49,19 +49,27 @@ try {
   New-Item -ItemType Directory $tmp | Out-Null
   $zip = Join-Path $tmp 'main.zip'
   Say "Downloading latest from github.com/$repo ..."
-  Invoke-WebRequest "https://github.com/$repo/archive/refs/heads/main.zip" -OutFile $zip -UseBasicParsing
+  # Ask for the newest commit and download that exact snapshot: the branch zip
+  # is cached for a while after a push and can hand back the previous version.
+  $sha = (Invoke-RestMethod "https://api.github.com/repos/$repo/commits/main" -UseBasicParsing).sha
+  Invoke-WebRequest "https://github.com/$repo/archive/$sha.zip" -OutFile $zip -UseBasicParsing
   Expand-Archive $zip -DestinationPath $tmp
   $src = Get-ChildItem $tmp -Directory | Select-Object -First 1
 
   $old = (Get-Content (Join-Path $here 'manifest.json') -Raw | ConvertFrom-Json).version
   $new = (Get-Content (Join-Path $src.FullName 'manifest.json') -Raw | ConvertFrom-Json).version
 
-  Copy-Item (Join-Path $src.FullName '*') $here -Recurse -Force
+  # Never go backwards, whatever the download says.
+  if ([version]$new -lt [version]$old) { throw "GitHub has $new, which is older than this copy ($old)" }
+
+  if ([version]$new -gt [version]$old) {
+    Copy-Item (Join-Path $src.FullName '*') $here -Recurse -Force
+  }
   Register-Helper
 
   $result = @{ ok = $true; from = $old; to = $new }
   Say ""
-  Say "Updated: $old -> $new" 'Green'
+  if ($new -eq $old) { Say "Already up to date ($old)." 'Green' } else { Say "Updated: $old -> $new" 'Green' }
   Say "One-click updates are set up: next time just press Update in the popup."
   Say "Now open the Antiview popup and press Reload (or reload it on edge://extensions)."
 } catch {
