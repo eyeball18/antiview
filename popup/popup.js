@@ -6,6 +6,7 @@ let state = null;
 let currentTabId = null;
 let currentHost = '';
 let currentDomain = '';
+let currentUrl = '';
 
 async function load() {
   state = await chrome.storage.local.get(null);
@@ -17,6 +18,7 @@ async function load() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   currentTabId = tab?.id ?? null;
   try {
+    currentUrl = tab.url;
     currentHost = new URL(tab.url).hostname;
     currentDomain = registrableDomain(currentHost);
   } catch {
@@ -27,6 +29,11 @@ async function load() {
 }
 
 const inList = (list) => hostMatchesList(currentHost, list);
+
+$('blockTab').addEventListener('click', async () => {
+  await chrome.runtime.sendMessage({ type: 'antiview:block-tab', tabId: currentTabId });
+  window.close();
+});
 
 function isGuarded() {
   if (state.guardEverywhere) return !inList(GLOBAL_EXCLUDES);
@@ -56,6 +63,10 @@ function renderHero() {
   btn.textContent = listed ? 'Stop guarding this site' : 'Guard this site';
   btn.classList.toggle('off', listed);
   btn.disabled = !currentDomain || state.guardEverywhere;
+
+  // On an ad tab that got through: one tap blocks it and closes it.
+  $('blockTab').hidden = !currentDomain || guarded || inList(state.sites) ||
+    inList(GLOBAL_EXCLUDES) || !/^https?:/.test(currentUrl || '');
 
   const s = state.stats[currentDomain] || { ads: 0, popups: 0 };
   $('adCount').textContent = s.ads;

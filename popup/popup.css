@@ -445,3 +445,5 @@ footer {
 .last-pop b { overflow-wrap: anywhere; }
 .last-pop .btn { width: auto; margin: 0; padding: 6px 10px; flex: none; }
 .last-pop[hidden] { display: none; }
+.btn.danger { background: #e5484d; color: #fff; }
+.btn[hidden] { display: none; }

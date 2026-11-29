@@ -659,6 +659,32 @@ async function handleNewTab(tab) {
 const AUTO_BLOCK_AT = 3;
 const AD_HOST_RE = /(doubleclick|googlesyndication|adnxs|adsterra|exoclick|exosrv|exdynsrv|realsrv|juicyads|popads|popcash|propeller|propu\.sh|hilltopads|clickadu|admaven|ad-maven|mgid|revcontent|onclick|zeroredirect|trafficjunky|adcash|yllix|monetag|bidgear|galaksion|tsyndicate|trafficstars)/i;
 
+// "This tab is an ad": block its site everywhere and close it. From the popup
+// button or Alt+Shift+B. Refuses guarded sites and the safe list, so a slip of
+// the shortcut can't block the anime site itself or Google.
+async function blockTab(tabId) {
+  let tab;
+  try { tab = tabId == null ? (await chrome.tabs.query({ active: true, currentWindow: true }))[0] : await chrome.tabs.get(tabId); } catch { return false; }
+  let host;
+  try { host = new URL(tab.url || tab.pendingUrl).hostname; } catch { return false; }
+  const domain = cleanDomain(registrableDomain(host));
+  const { blockDomains, allowDomains, sites } = await getState();
+  if (!domain.includes('.') || hostMatchesList(host, [...sites, ...GLOBAL_EXCLUDES])) return false;
+  if (!blockDomains.includes(domain)) {
+    await chrome.storage.local.set({
+      blockDomains: [...blockDomains, domain],
+      allowDomains: allowDomains.filter((d) => cleanDomain(d) !== domain)
+    });
+  }
+  await recordClosed({ url: tab.url, from: 'you', why: 'blocklist', at: Date.now() });
+  try { await chrome.tabs.remove(tab.id); } catch { /* gone */ }
+  return true;
+}
+
+chrome.commands?.onCommand.addListener((cmd) => {
+  if (cmd === 'block-this-tab') blockTab(null);
+});
+
 async function countOffender(domain) {
   if (!domain || !domain.includes('.')) return;
   const { popupCounts = {} } = await chrome.storage.local.get('popupCounts');
@@ -992,6 +1018,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           });
         }
         sendResponse({ ok: true, domain });
+        break;
+      }
+
+      case 'antiview:block-tab': {
+        sendResponse({ ok: await blockTab(msg.tabId) });
         break;
       }
 

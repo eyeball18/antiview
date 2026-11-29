@@ -179,6 +179,14 @@
       // user following a link, full stop — target="_blank" to another site is how
       // half the web works. Popunders don't look like this: they ride an invisible
       // or viewport-sized anchor, or they come from script (handled above).
+      // Inside an embedded player frame, a link to another site in a new tab
+      // is the ad, not navigation — players have nothing else to link to.
+      if (window !== window.top) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        report('popup', anchor.href);
+        return;
+      }
       if (isRealLinkClick(anchor, e)) {
         reportIntent(anchor.href);
         return;
