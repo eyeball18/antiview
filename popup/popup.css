@@ -536,3 +536,20 @@ footer {
 .fav-add { padding: 5px 10px; border-radius: 999px; color: var(--blue); border: 1px dashed color-mix(in srgb, var(--blue) 50%, transparent); }
 .fav-add[hidden] { display: none; }
 .fav-go:hover { color: var(--blue); }
+
+/* ================================================================ 1.8.1 greys
+   True neutral greys (R=G=B), never pure black or white. */
+:root {
+  --bg: #f1f1f1; --card: #fbfbfb; --label: #1a1a1a;
+  --label-2: rgba(26, 26, 26, .6); --label-3: rgba(26, 26, 26, .32);
+  --separator: rgba(0, 0, 0, .1); --fill: rgba(0, 0, 0, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a1a; --card: #242424; --label: #f5f5f5;
+    --label-2: rgba(245, 245, 245, .6); --label-3: rgba(245, 245, 245, .32);
+    --separator: rgba(255, 255, 255, .1); --fill: rgba(255, 255, 255, .08);
+  }
+}
+.btn, .continue, .fav-go, .fav-add { transition: filter .18s ease-out, background-color .18s ease-out, color .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
