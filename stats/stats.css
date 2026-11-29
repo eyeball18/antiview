@@ -7,6 +7,10 @@ body.page {
   color: var(--label);
 }
 
+/* the popup's sections are flat; this page keeps raised blocks */
+.page .card { margin: 0; border-radius: 12px; background: var(--raise); overflow: hidden; }
+.page .label { margin: 0 4px 6px; }
+
 main {
   max-width: 720px;
   margin: 0 auto;

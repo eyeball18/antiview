@@ -100,8 +100,8 @@ function renderHero() {
   $('pickHint').textContent = !currentDomain
     ? 'Open a page first.'
     : guarded
-      ? 'Point at an ad and click it. It stays hidden here from now on.'
-      : `Point at an ad and click it. This also adds ${currentDomain} to your guarded sites, so the rule still applies next visit.`;
+      ? 'Click an ad on the page to hide it for good.'
+      : `Click an ad to hide it. Also guards ${currentDomain}.`;
 }
 
 function removeButton(title, onClick) {
