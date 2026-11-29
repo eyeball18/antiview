@@ -251,7 +251,74 @@ $('blockForm').addEventListener('submit', async (e) => {
   renderBlocked();
 });
 
-$('reset').addEventListener('click', () => save({ stats: {} }));
+$('reset').addEventListener('click', () => save({ stats: {}, statsDaily: {} }));
+
+$('openStats').addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('stats/stats.html') });
+});
+
+// ------------------------------------------------------------------ backup
+
+// What a backup carries. Counters and per-episode resume points stay behind:
+// they belong to the browser they were collected in.
+const LIST_KEYS = ['sites', 'blockDomains', 'allowDomains', 'scoutDismissed'];
+const FLAG_KEYS = ['strictMode', 'guardEverywhere', 'autoMirror', 'scout'];
+
+$('exportBtn').addEventListener('click', async () => {
+  const all = await chrome.storage.local.get([...LIST_KEYS, ...FLAG_KEYS, 'userHides', 'player', 'skipByShow']);
+  const data = { antiview: 1, version: chrome.runtime.getManifest().version, ...all };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `antiview-settings-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  $('backupHint').textContent = 'Saved to your Downloads folder.';
+});
+
+$('importBtn').addEventListener('click', () => $('importFile').click());
+
+$('importFile').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data?.antiview !== 1) throw new Error('not an Antiview backup');
+    const patch = mergeBackup(await chrome.storage.local.get(null), data);
+    await chrome.storage.local.set(patch);
+    Object.assign(state, patch);
+    render();
+    $('backupHint').textContent = 'Imported. Reload open anime tabs to apply everywhere.';
+  } catch (err) {
+    $('backupHint').textContent = `Import failed: ${err.message}`;
+  }
+});
+
+// Lists are merged, never replaced, so importing on a browser that already has
+// its own additions loses nothing. Switches and player settings take the file's.
+function mergeBackup(current, data) {
+  const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const patch = {};
+  for (const k of LIST_KEYS) {
+    if (data[k] === undefined) continue;
+    patch[k] = [...new Set([...strings(current[k]), ...strings(data[k])])];
+  }
+  for (const k of FLAG_KEYS) if (typeof data[k] === 'boolean') patch[k] = data[k];
+
+  if (data.userHides && typeof data.userHides === 'object') {
+    const hides = { ...(current.userHides || {}) };
+    for (const [domain, sels] of Object.entries(data.userHides)) {
+      hides[domain] = [...new Set([...strings(hides[domain]), ...strings(sels)])];
+    }
+    patch.userHides = hides;
+  }
+  if (data.player && typeof data.player === 'object') patch.player = { ...(current.player || {}), ...data.player };
+  if (data.skipByShow && typeof data.skipByShow === 'object') {
+    patch.skipByShow = { ...(current.skipByShow || {}), ...data.skipByShow };
+  }
+  return patch;
+}
 
 // ------------------------------------------------------------------ picker
 
@@ -279,7 +346,8 @@ const PLAYER_DEFAULTS = {
   blockPauseOnBlur: true,
   autoDub: false,
   autoNext: false,
-  autoNextDelay: 6
+  autoNextDelay: 6,
+  autoSkip: false
 };
 
 const PLAYER_FIELDS = {
@@ -288,7 +356,8 @@ const PLAYER_FIELDS = {
   pfVolume: 'rememberVolume',
   pfBlur: 'blockPauseOnBlur',
   pfAutoDub: 'autoDub',
-  pfAutoNext: 'autoNext'
+  pfAutoNext: 'autoNext',
+  pfAutoSkip: 'autoSkip'
 };
 
 async function savePlayer(patch) {

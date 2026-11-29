@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antiview stats</title>
+  <!-- same colour tokens and dark mode as the popup -->
+  <link rel="stylesheet" href="../popup/popup.css" />
+  <link rel="stylesheet" href="stats.css" />
+</head>
+<body class="page">
+  <main>
+    <h1>What Antiview blocked</h1>
+
+    <div class="tiles">
+      <section class="card tile"><span class="k">Today</span><strong id="tToday">0</strong></section>
+      <section class="card tile"><span class="k">Last 7 days</span><strong id="tWeek">0</strong></section>
+      <section class="card tile"><span class="k">All time</span><strong id="tAll">0</strong></section>
+    </div>
+
+    <p class="label">By site</p>
+    <section class="card">
+      <table>
+        <thead>
+          <tr><th>Site</th><th>Ads · 7d</th><th>Popups · 7d</th><th>All time</th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="4" class="empty">nothing blocked yet</td></tr></tbody>
+      </table>
+    </section>
+
+    <p class="note">Daily history starts from version 1.3.0, so “All time” can be larger than the days shown.
+      A site with lots of popups and few ads is a good one to try “Hide an element” on.</p>
+  </main>
+  <script type="module" src="stats.js"></script>
+</body>
+</html>

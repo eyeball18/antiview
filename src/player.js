@@ -23,7 +23,8 @@
     blockPauseOnBlur: true,
     autoDub: false,
     autoNext: false,
-    autoNextDelay: 6
+    autoNextDelay: 6,
+    autoSkip: false         // press the site's own "Skip intro" button when it shows
   };
 
   const isTop = window.top === window;
@@ -126,6 +127,7 @@
       case 'seek': {
         v.currentTime = Math.max(0, Math.min(v.duration || 1e9, v.currentTime + arg));
         toast(`${arg > 0 ? '⏩' : '⏪'} ${fmt(v.currentTime)}`);
+        learnSkip(v);
         return true;
       }
 
@@ -154,10 +156,20 @@
         toast('1×');
         return true;
 
-      case 'skipIntro':
-        v.currentTime = Math.min(v.duration || 1e9, v.currentTime + cfg.skipSeconds);
-        toast(`⏭ +${cfg.skipSeconds}s`);
+      case 'skipIntro': {
+        // The site's own button knows exactly where the intro ends.
+        const button = findSkipButton();
+        if (button) {
+          button.click();
+          toast('⏭ skipped intro');
+          return true;
+        }
+        const jump = skipByShow[showKey()] || cfg.skipSeconds;
+        lastSkip = { at: Date.now(), from: v.currentTime, show: showKey() };
+        v.currentTime = Math.min(v.duration || 1e9, v.currentTime + jump);
+        toast(`⏭ +${jump}s`);
         return true;
+      }
 
       case 'fullscreen': {
         // Prefer the site's player container (keeps its controls and subtitles).
@@ -212,6 +224,78 @@
     }
     return true;
   }
+
+  // ---------------------------------------------------------------- skip intro
+
+  const SKIP_SEL = [
+    '[class*="skip-intro" i]', '[class*="skipintro" i]', '[class*="skip_intro" i]',
+    '[id*="skip-intro" i]', '[id*="skipintro" i]', '[class*="skip-op" i]',
+    '[aria-label*="skip intro" i]', '[aria-label*="skip opening" i]'
+  ].join(',');
+  const SKIP_TEXT = /^\s*skip\s*(intro|opening|op)\s*$/i;
+
+  const shown = (el) => {
+    if (!el?.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) return false;
+    const st = getComputedStyle(el);
+    return st.visibility !== 'hidden' && st.display !== 'none' && Number(st.opacity) > 0.1;
+  };
+
+  function findSkipButton(root = document) {
+    for (const el of root.querySelectorAll(SKIP_SEL)) if (shown(el)) return el;
+    for (const el of root.querySelectorAll('button, [role="button"], a, div, span')) {
+      if (el.childElementCount > 2) continue;
+      if (SKIP_TEXT.test(el.textContent || '') && shown(el)) return el;
+    }
+    return null;
+  }
+
+  // Per-show intro length. Openings are the same length every episode, so when
+  // you press S and then nudge with the arrows, the result is remembered for
+  // that show and S lands right next time.
+  let skipByShow = {};
+  let lastSkip = null;
+
+  chrome.storage.local.get('skipByShow', (res) => { skipByShow = res.skipByShow || {}; });
+
+  // The episode page's URL without the episode part.
+  function showKey() {
+    let u;
+    try { u = new URL(topUrl || location.href); } catch { return ''; }
+    let path = u.pathname
+      .replace(/[-_/](episode|ep)[-_]?\d+.*$/i, '')
+      .replace(/\/\d+\/?$/, '');
+    const segs = path.split('/');
+    // a long random-looking last segment is an episode id (animepahe-style)
+    if (segs.length > 2 && /^[a-z0-9]{16,}$/i.test(segs[segs.length - 1])) segs.pop();
+    return u.hostname.replace(/^www\./, '') + segs.join('/');
+  }
+
+  function learnSkip(v) {
+    if (!lastSkip || Date.now() - lastSkip.at > 8000) return;
+    const length = Math.round(v.currentTime - lastSkip.from);
+    if (length < 10 || length > 300) return;
+    skipByShow[lastSkip.show] = length;
+    lastSkip.at = Date.now();   // keep learning while you keep nudging
+    chrome.storage.local.set({ skipByShow });
+  }
+
+  // Auto-skip: the button often appears by a class or style change, not a new
+  // node, so a mutation observer would miss it. Polling only while playing.
+  const autoSkipped = new WeakSet();
+  setInterval(() => {
+    if (!cfg.autoSkip) return;
+    const v = findVideo();
+    if (!v || v.paused) return;
+    // only the player's own area: scanning every div on the page each second is waste
+    const root = v.closest('[class*="player" i], [id*="player" i]') || v.parentElement || document;
+    const button = findSkipButton(root);
+    if (!button || autoSkipped.has(button)) return;
+    autoSkipped.add(button);
+    button.click();
+    toast('⏭ skipped intro');
+  }, 1000);
 
   // ---------------------------------------------------------------- cinema mode
 

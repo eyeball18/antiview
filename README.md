@@ -92,6 +92,19 @@ Plus, all switchable in the popup:
 - **Resume where you left off** — position saved per episode, restored on return
 - **Remember volume** — across episodes and sites
 - **Keep playing in background** — stops sites that pause when you switch tabs
+- **Auto-skip intro** — presses the site's own Skip intro button when it shows
+
+`S` uses the site's Skip intro button when there is one. Otherwise it jumps, and
+if you then nudge with the arrow keys, the corrected length is remembered for
+that show, so the next episode's `S` lands right.
+
+## Backup and stats
+
+**Lists → Backup** exports your sites, blocklist, hidden elements and player
+settings to a file, and imports them in another browser. Lists are merged, not
+replaced. **Stats** in the popup footer opens a page with today, the last 7 days
+and all-time counts per site. The toolbar icon shows a green `↑` when an update
+is ready.
 
 ### About auto-dub and auto-next
 

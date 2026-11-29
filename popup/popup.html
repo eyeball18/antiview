@@ -126,6 +126,12 @@
             <span class="track"><span class="knob"></span></span></span>
         </label>
         <label class="row">
+          <span class="row-text"><strong>Auto-skip intro</strong>
+            <em>Presses the site's own Skip intro button when it shows</em></span>
+          <span class="switch"><input type="checkbox" id="pfAutoSkip" />
+            <span class="track"><span class="knob"></span></span></span>
+        </label>
+        <label class="row">
           <span class="row-text"><strong>Resume where you left off</strong>
             <em>Saved per episode</em></span>
           <span class="switch"><input type="checkbox" id="pfResume" />
@@ -207,6 +213,16 @@
       <section class="card">
         <ul id="recentList" class="list"><li class="empty">nothing yet</li></ul>
       </section>
+
+      <p class="label">Backup</p>
+      <section class="card">
+        <div class="row add">
+          <button id="exportBtn" type="button">Export settings</button>
+          <button id="importBtn" type="button">Import…</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden />
+        </div>
+        <p class="hint" id="backupHint">Moves your sites, blocklist, hidden elements and player settings to another browser.</p>
+      </section>
     </div>
 
     <section class="card update" id="update" hidden>
@@ -219,6 +235,7 @@
 
     <footer>
       <div class="diag" id="diag">checking network layer…</div>
+      <button id="openStats" class="ghost">Stats</button>
       <button id="reset" class="ghost">Reset counters</button>
     </footer>
 

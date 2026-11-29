@@ -99,8 +99,9 @@
       hideStyle = document.createElement('style');
       hideStyle.dataset.antiview = 'user-hides';
     }
-    // One rule, so a single bad selector can't take the others down with it.
-    hideStyle.textContent = `${selectors.join(',\n')} { display: none !important; }`;
+    // One rule PER selector: in a joined list, a single invalid selector voids
+    // the whole rule and every saved hide on the site comes back at once.
+    hideStyle.textContent = selectors.map((sel) => `${sel} { display: none !important; }`).join('\n');
 
     // documentElement, not head: at document_start there may be no head yet.
     if (!hideStyle.isConnected) {
@@ -117,6 +118,32 @@
   }
 
   loadUserHides();
+
+  // ---------------------------------------------------------------- pre-paint hiding
+  //
+  // The sweep below removes ad boxes, but only after they have been drawn, so
+  // they flash for a moment. These are hidden by CSS from the first paint. Only
+  // unambiguous names go here: CSS can't run isProtected(), so anything that
+  // could be a player wrapper also gets :not(:has(video, iframe)), and the
+  // broader patterns stay with the sweep, which can check.
+  const PREPAINT = [
+    'ins.adsbygoogle',
+    '[id^="div-gpt-ad"]',
+    'iframe[id^="google_ads"]',
+    '[class*="sticky-ad"]:not(:has(video, iframe))',
+    '[id*="banner-ad"]:not(:has(video, iframe))',
+    '[class*="banner-ad"]:not(:has(video, iframe))',
+    '[class*="ad-banner"]:not(:has(video, iframe))',
+    '[id*="popup-ad"]:not(:has(video, iframe))',
+    '[class*="popup-ad"]:not(:has(video, iframe))'
+  ];
+  {
+    const pre = document.createElement('style');
+    pre.dataset.antiview = 'prepaint';
+    // one rule each, for the same reason as the user hides above
+    pre.textContent = PREPAINT.map((sel) => `${sel} { display: none !important; }`).join('\n');
+    (document.head || document.documentElement).append(pre);
+  }
 
   chrome.storage.onChanged.addListener((changes, area) => {
     // live update, so a pick takes effect on every open tab of the site at once

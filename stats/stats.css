@@ -1,0 +1,41 @@
+/* The popup stylesheet fixes body to popup width; a full page needs its own. */
+body.page {
+  width: auto;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--label);
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+h1 { font-size: 28px; font-weight: 700; margin: 0 0 20px; letter-spacing: -.3px; }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.tile { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.tile .k { font-size: 13px; color: var(--label-2); }
+.tile strong { font-size: 28px; font-variant-numeric: tabular-nums; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 11px 16px; text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; font-weight: 600; color: var(--label-2); }
+tbody tr + tr td, thead + tbody tr:first-child td { border-top: .5px solid var(--separator); }
+td:first-child { overflow-wrap: anywhere; }
+td.empty { text-align: center; color: var(--label-2); }
+
+.note { font-size: 12px; line-height: 1.4; color: var(--label-2); margin: 14px 4px 0; }
+
+@media (max-width: 480px) {
+  .tiles { grid-template-columns: 1fr; }
+  th, td { padding: 10px 10px; }
+}

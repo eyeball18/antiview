@@ -526,12 +526,26 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   forgetWatchedTab(tabId);
 });
 
+const DAILY_KEEP = 30;   // days of history for the stats page
+
+const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 async function bump(domain, kind, delta = 1) {
   const { stats } = await getState();
   const entry = stats[domain] || { ads: 0, popups: 0 };
   entry[kind] += delta;
   stats[domain] = entry;
-  await chrome.storage.local.set({ stats });
+
+  // Per-day buckets, so the stats page can show "this week" and not just all-time.
+  const { statsDaily = {} } = await chrome.storage.local.get('statsDaily');
+  const today = dayKey();
+  const day = statsDaily[today] || (statsDaily[today] = {});
+  const d = day[domain] || (day[domain] = { ads: 0, popups: 0 });
+  d[kind] += delta;
+  for (const k of Object.keys(statsDaily).sort().slice(0, -DAILY_KEEP)) delete statsDaily[k];
+
+  await chrome.storage.local.set({ stats, statsDaily });
 }
 
 async function handleNewTab(tab) {
@@ -750,17 +764,45 @@ chrome.windows.onCreated?.addListener(async (win) => {
 // ---------------------------------------------------------------- badge + messaging
 
 async function refreshBadge(tabId) {
+  const { updateReady } = await chrome.storage.local.get('updateReady');
   const domain = guardedTabs.get(tabId) || await domainOfTab(tabId);
-  if (!domain) {
-    chrome.action.setBadgeText({ tabId, text: '' });
-    return;
+  let total = 0;
+  if (domain) {
+    const { stats } = await getState();
+    const s = stats[domain] || { ads: 0, popups: 0 };
+    total = s.ads + s.popups;
   }
-  const { stats } = await getState();
-  const s = stats[domain] || { ads: 0, popups: 0 };
-  const total = s.ads + s.popups;
-  chrome.action.setBadgeBackgroundColor({ color: '#7c3aed' });
-  chrome.action.setBadgeText({ tabId, text: total ? String(total) : '' });
+  // The block count wins; with nothing to count, a green arrow says an update
+  // is waiting in the popup.
+  const text = total ? String(total) : updateReady ? '↑' : '';
+  chrome.action.setBadgeBackgroundColor({ tabId, color: total ? '#7c3aed' : '#34c759' });
+  chrome.action.setBadgeText({ tabId, text });
 }
+
+// ---------------------------------------------------------------- update check
+
+const REPO_MANIFEST = 'https://raw.githubusercontent.com/iooioioioi/antiview/main/manifest.json';
+const UPDATE_ALARM = 'antiview-update-check';
+
+const isNewer = (a, b) => {
+  const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+  return false;
+};
+
+async function checkForUpdate() {
+  try {
+    const res = await fetch(REPO_MANIFEST, { cache: 'no-store' });
+    const { version } = await res.json();
+    const here = chrome.runtime.getManifest().version;
+    await chrome.storage.local.set({ updateReady: isNewer(version, here) ? version : null });
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (tab) refreshBadge(tab.id);
+  } catch { /* offline — try again next time */ }
+}
+
+chrome.alarms?.onAlarm.addListener((a) => { if (a.name === UPDATE_ALARM) checkForUpdate(); });
+chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 360 });
 
 chrome.tabs.onActivated.addListener(({ tabId }) => refreshBadge(tabId));
 
