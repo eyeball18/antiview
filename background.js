@@ -232,7 +232,23 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onStartup.addListener(() => {
   syncContentScripts();
   syncAllowRules();
+  autoUpdateOnStartup();
 });
+
+// Install a waiting update when the browser starts: nothing is playing yet, so
+// the extension restarting costs nothing. Needs the helper update.cmd set up;
+// without it this quietly does nothing and the Update button stays.
+async function autoUpdateOnStartup() {
+  await checkForUpdate();
+  const { updateReady } = await chrome.storage.local.get('updateReady');
+  if (!updateReady) return;
+  try {
+    chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
+      if (chrome.runtime.lastError || !res?.ok) return;
+      setTimeout(() => chrome.runtime.reload(), 300);
+    });
+  } catch { /* helper not installed */ }
+}
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
