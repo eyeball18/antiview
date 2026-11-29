@@ -107,6 +107,23 @@
     window.open = guardedOpen;
   }
 
+  // A blank iframe made through innerHTML never passes createElement, and its
+  // contentWindow.open is a clean, unguarded one. Poison it on first access.
+  try {
+    const cwDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, 'contentWindow');
+    Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', {
+      configurable: true,
+      enumerable: cwDesc.enumerable,
+      get() {
+        const w = cwDesc.get.call(this);
+        try {
+          if (w && !w.__antiviewGuard) { w.__antiviewGuard = true; w.open = guardedOpen; }
+        } catch { /* cross-origin */ }
+        return w;
+      }
+    });
+  } catch { /* locked */ }
+
   // Some scripts grab a pristine window.open out of a fresh iframe. Poison that too.
   const nativeCreateElement = Document.prototype.createElement;
   Document.prototype.createElement = function (tag, ...rest) {
@@ -233,11 +250,18 @@
       if (st.position !== 'absolute' && st.position !== 'fixed') continue;
       const r = el.getBoundingClientRect();
       if (r.width < 120 || r.height < 60) continue;
-      if (belongsToPlayer(el)) return null;
       const a = el.closest('a[href]') || el.querySelector('a[href]');
       const offsite = a && !sameSite(a.href);
       const invisible = effectiveOpacity(el) < 0.15;
       const empty = looksEmpty(el, st);
+      // Ad scripts append their catcher straight to <body> with a huge z-index.
+      // Inside a player embed the body also holds the video, so the player
+      // exemption below used to wave these through. A real player keeps its
+      // click layer inside its own container, never as a top-level child.
+      const z = parseInt(st.zIndex, 10) || 0;
+      const topLevel = el.parentElement === document.body || el.parentElement === document.documentElement;
+      if ((invisible || empty) && !a && (z >= 100000 || (topLevel && z >= 1000))) return el;
+      if (belongsToPlayer(el)) return null;
       if ((offsite && (invisible || empty)) || (invisible && !a)) return el;
       if (a && !offsite) return null;          // a site's own "stretched link" card
     }
