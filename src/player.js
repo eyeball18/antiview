@@ -38,6 +38,7 @@
   // which is the only stable per-episode key: embed URLs carry throwaway tokens.
   let childVideoFrame = null;   // the <iframe> here that leads to a video, if any
   let topUrl = isTop ? location.href : null;
+  let topTitle = isTop ? document.title : '';
   let topUrlWaiters = [];
 
   chrome.storage.local.get({ player: DEFAULTS }, (res) => {
@@ -393,7 +394,13 @@
         if (now - lastSave < 5000) return;
         lastSave = now;
         if (v.currentTime < 30) return;
-        chrome.storage.local.set({ [key]: { t: v.currentTime, at: now } });
+        // "Continue watching" in the popup opens this page and the resume above
+        // lands on this time.
+        const title = (isTop ? document.title : topTitle) || '';
+        chrome.storage.local.set({
+          [key]: { t: v.currentTime, at: now },
+          lastWatched: { url: (topUrl || location.href).split('#')[0], title, t: v.currentTime, dur: v.duration || 0, at: now }
+        });
       });
 
       v.addEventListener('ended', () => chrome.storage.local.remove(key));
@@ -508,17 +515,18 @@
       if (!frame) return;
       childVideoFrame = frame;
       if (isTop) {
-        try { e.source.postMessage({ __antiviewTopUrl: location.href }, '*'); } catch { /* gone */ }
+        try { e.source.postMessage({ __antiviewTopUrl: location.href, title: document.title }, '*'); } catch { /* gone */ }
       } else {
         announceVideo.done = false;   // relay: the frame above needs to know too
         announceVideo();
-        if (topUrl) try { e.source.postMessage({ __antiviewTopUrl: topUrl }, '*'); } catch { /* gone */ }
+        if (topUrl) try { e.source.postMessage({ __antiviewTopUrl: topUrl, title: topTitle }, '*'); } catch { /* gone */ }
       }
       return;
     }
 
     if (typeof data.__antiviewTopUrl === 'string' && !isTop && e.source === window.parent) {
       topUrl = data.__antiviewTopUrl;
+      if (typeof data.title === 'string') topTitle = data.title;
       topUrlWaiters.forEach((fn) => fn());
       topUrlWaiters = [];
       broadcastTopUrl();
@@ -527,7 +535,7 @@
 
   function broadcastTopUrl() {
     for (const frame of document.querySelectorAll('iframe')) {
-      try { frame.contentWindow?.postMessage({ __antiviewTopUrl: topUrl }, '*'); } catch { /* gone */ }
+      try { frame.contentWindow?.postMessage({ __antiviewTopUrl: topUrl, title: topTitle }, '*'); } catch { /* gone */ }
     }
   }
 

@@ -501,3 +501,38 @@ footer {
 /* tabs: brand underline on the active one */
 .seg button.on { color: var(--blue); }
 .pick-hint { font-size: 11px; margin-top: 4px; }
+
+/* ------------------------------------------------------------------ watch */
+.watch { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.continue {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px; border: 0; border-radius: 10px; cursor: pointer; text-align: left;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-2) 22%, transparent), color-mix(in srgb, var(--brand) 12%, transparent));
+  color: var(--label); font: inherit;
+}
+.continue[hidden] { display: none; }
+.continue:hover { filter: brightness(1.08); }
+.continue .play {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: var(--brand); color: #fff; font-size: 13px; padding-left: 2px;
+}
+.cw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cw-text em { font-style: normal; font-size: 11px; color: var(--label-2); text-transform: uppercase; letter-spacing: .4px; }
+.cw-text strong { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-bar { height: 3px; border-radius: 2px; background: var(--fill); overflow: hidden; margin-top: 3px; }
+.cw-bar span { display: block; height: 100%; background: var(--brand-2); }
+.cw-time { flex: none; font-size: 12px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+
+.favs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fav-list { display: contents; }
+.fav { display: inline-flex; align-items: center; border-radius: 999px; background: var(--fill); }
+.fav-go, .fav-rm, .fav-add {
+  border: 0; background: none; color: var(--label); font: inherit; font-size: 12px; cursor: pointer;
+}
+.fav-go { display: inline-flex; align-items: center; gap: 6px; padding: 5px 4px 5px 8px; }
+.fav-go img { width: 14px; height: 14px; border-radius: 3px; }
+.fav-rm { padding: 5px 8px 5px 2px; color: var(--label-3); }
+.fav-rm:hover { color: var(--red); }
+.fav-add { padding: 5px 10px; border-radius: 999px; color: var(--blue); border: 1px dashed color-mix(in srgb, var(--blue) 50%, transparent); }
+.fav-add[hidden] { display: none; }
+.fav-go:hover { color: var(--blue); }

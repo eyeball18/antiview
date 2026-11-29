@@ -26,6 +26,8 @@ async function load() {
     currentDomain = '';
   }
   render();
+  renderContinue();
+  renderFavs();
 }
 
 const inList = (list) => hostMatchesList(currentHost, list);
@@ -585,3 +587,76 @@ $('updateBtn').addEventListener('click', async () => {
 });
 
 load();
+
+// ------------------------------------------------------------------ watch
+
+const fmtTime = (s) => {
+  s = Math.floor(s || 0);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+};
+
+// Opens the last episode you watched; the player's own resume then seeks to
+// the saved time, so this needs nothing but the page URL.
+async function renderContinue() {
+  const { lastWatched } = await chrome.storage.local.get('lastWatched');
+  const btn = $('continue');
+  if (!lastWatched?.url) { btn.hidden = true; return; }
+  let host = '';
+  try { host = new URL(lastWatched.url).hostname.replace(/^www\./, ''); } catch { /* bad url */ }
+  // "Watch Frieren Episode 4 English Sub - HiAnime" -> "Frieren Episode 4"
+  const title = (lastWatched.title || '')
+    .replace(/\s*[-|–]\s*[^-|–]*$/, '')
+    .replace(/^watch\s+/i, '')
+    .replace(/\s+(english\s+)?(sub(bed)?|dub(bed)?)(\s+online)?(\s+free)?$/i, '')
+    .replace(/\s+online(\s+free)?$/i, '')
+    .trim() || host;
+  $('cwTitle').textContent = title;
+  $('cwTitle').title = lastWatched.title || lastWatched.url;
+  $('cwTime').textContent = fmtTime(lastWatched.t);
+  $('cwFill').style.width = lastWatched.dur ? `${Math.min(100, (lastWatched.t / lastWatched.dur) * 100)}%` : '0%';
+  btn.hidden = false;
+  btn.onclick = () => { chrome.tabs.create({ url: lastWatched.url }); window.close(); };
+}
+
+async function renderFavs() {
+  const { favSites = [] } = await chrome.storage.local.get('favSites');
+  const list = $('favList');
+  list.innerHTML = '';
+  for (const f of favSites) {
+    const chip = document.createElement('span');
+    chip.className = 'fav';
+    const go = document.createElement('button');
+    go.className = 'fav-go';
+    const img = document.createElement('img');
+    // the browser's own favicon cache: no request leaves the machine
+    img.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(f.url)}&size=32`);
+    img.alt = '';
+    go.append(img, document.createTextNode(f.host.replace(/^www\./, '')));
+    go.title = `Open ${f.host}`;
+    go.addEventListener('click', () => { chrome.tabs.create({ url: f.url }); window.close(); });
+    const rm = document.createElement('button');
+    rm.className = 'fav-rm';
+    rm.textContent = '×';
+    rm.title = 'Remove';
+    rm.addEventListener('click', async () => {
+      await chrome.storage.local.set({ favSites: favSites.filter((x) => x.host !== f.host) });
+      renderFavs();
+    });
+    chip.append(go, rm);
+    list.append(chip);
+  }
+  const saved = favSites.some((f) => f.host === currentHost);
+  const add = $('favAdd');
+  add.hidden = !currentHost || saved || !/^https?:/.test(currentUrl);
+}
+
+$('favAdd').addEventListener('click', async () => {
+  const { favSites = [] } = await chrome.storage.local.get('favSites');
+  if (!favSites.some((f) => f.host === currentHost)) {
+    favSites.push({ host: currentHost, url: new URL(currentUrl).origin + '/' });
+    await chrome.storage.local.set({ favSites });
+  }
+  renderFavs();
+});
+

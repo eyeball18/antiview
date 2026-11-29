@@ -98,6 +98,12 @@ Plus, all switchable in the popup:
 if you then nudge with the arrow keys, the corrected length is remembered for
 that show, so the next episode's `S` lands right.
 
+## Watch
+
+The card under the site shows **Continue watching**: your last episode, how far
+in you were, one click to open it, and the player resumes at that time. Press
+**★ Save site** on any site to pin it as a one-click chip there.
+
 ## Quick actions
 
 - **On an ad tab that got through:** click the icon and press **Never show this
