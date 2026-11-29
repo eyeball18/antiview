@@ -126,7 +126,8 @@
 
   // ---------------------------------------------------------------- 2/3/4. clicks
 
-  const isTrustedUserClick = (e) => e.isTrusted && e.button === 0 && !e.__antiviewSynthetic;
+  const nativeClickRef = HTMLElement.prototype.click;
+  const isTrustedUserClick =(e) => e.isTrusted && e.button === 0 && !e.__antiviewSynthetic;
 
   window.addEventListener('click', (e) => {
     const anchor = e.target?.closest?.('a[href]');
@@ -200,6 +201,88 @@
     }, true);
   }
 
+  // ---------------------------------------------------------------- 4b. click-through
+  //
+  // An invisible layer laid over the page (often only over the player or the
+  // episode list, so the full-page check never sees it) eats the first click and
+  // opens a popup. Detect it under the pointer on pointerdown, before any page
+  // handler runs, take it out of the way, and hand the click to what's really
+  // underneath — so the click you made does what you meant, the first time.
+  function effectiveOpacity(el) {
+    let o = 1;
+    for (let n = el; n && n.nodeType === 1 && o > 0.01; n = n.parentElement) {
+      try { o *= parseFloat(getComputedStyle(n).opacity) || 0; } catch { break; }
+    }
+    return o;
+  }
+
+  function looksEmpty(el, st) {
+    if (el.textContent.trim()) return false;
+    if (el.querySelector('img[src], video, canvas, svg, picture, iframe')) return false;
+    if (st.backgroundImage && st.backgroundImage !== 'none') return false;
+    const bg = st.backgroundColor;
+    return !bg || bg === 'transparent' || /rgba\([^)]*,\s*0(\.0+)?\)$/.test(bg);
+  }
+
+  function findTrap(target) {
+    let el = target instanceof Element ? target : null;
+    for (let i = 0; el && i < 4; i++, el = el.parentElement) {
+      if (el === document.body || el === document.documentElement) return null;
+      let st;
+      try { st = getComputedStyle(el); } catch { return null; }
+      if (st.position !== 'absolute' && st.position !== 'fixed') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 120 || r.height < 60) continue;
+      if (belongsToPlayer(el)) return null;
+      const a = el.closest('a[href]') || el.querySelector('a[href]');
+      const offsite = a && !sameSite(a.href);
+      const invisible = effectiveOpacity(el) < 0.15;
+      const empty = looksEmpty(el, st);
+      if ((offsite && (invisible || empty)) || (invisible && !a)) return el;
+      if (a && !offsite) return null;          // a site's own "stretched link" card
+    }
+    return null;
+  }
+
+  let swallowUntil = 0;
+  let passThrough = null;
+
+  window.addEventListener('pointerdown', (e) => {
+    if (!e.isTrusted || e.button !== 0 || hasModifier(e)) return;
+    const trap = findTrap(e.target);
+    if (!trap) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    trap.style.setProperty('pointer-events', 'none', 'important');
+    trap.setAttribute('data-antiview-trap', '');
+    report('popup', (trap.closest('a[href]') || trap.querySelector('a[href]'))?.href || 'overlay');
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    passThrough = under && !trap.contains(under) ? under : null;
+    swallowUntil = Date.now() + 1500;
+  }, true);
+
+  // The rest of this gesture belongs to the trap: swallow it, then replay the
+  // click on the real element. The pointerdown above was trusted, so the page
+  // still has user activation and a play button or video starts normally.
+  for (const type of ['mousedown', 'pointerup', 'mouseup', 'click']) {
+    window.addEventListener(type, (e) => {
+      if (!e.isTrusted || Date.now() > swallowUntil) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (type !== 'click') return;
+      swallowUntil = 0;
+      const el = passThrough;
+      passThrough = null;
+      if (!el?.isConnected) return;
+      try {
+        el.focus?.({ preventScroll: true });
+        if (el instanceof HTMLVideoElement) { el.paused ? el.play() : el.pause(); return; }
+        gestureUntil = Date.now() + 1000;
+        nativeClickRef.call(el);
+      } catch { /* element went away */ }
+    }, true);
+  }
+
   // Right-click on a link nearly always precedes "Open link in new tab", which
   // fires no JS event at all — so record the intent when the menu opens.
   window.addEventListener('contextmenu', (e) => {
@@ -237,7 +320,7 @@
   }
 
   // anchor.click() straight from script
-  const nativeClick = HTMLElement.prototype.click;
+  const nativeClick = nativeClickRef;
   HTMLElement.prototype.click = function () {
     if (this instanceof HTMLAnchorElement) {
       const href = this.getAttribute('href') || '';
