@@ -167,6 +167,20 @@
 
   const AD_SELECTOR = AD_SELECTORS.join(',');
 
+  const MAINSTREAM = /(^|\.)(youtube\.com|google\.[a-z.]+|reddit\.com|twitter\.com|x\.com|facebook\.com|instagram\.com|twitch\.tv|netflix\.com|crunchyroll\.com|amazon\.[a-z.]+|github\.com|wikipedia\.org|discord\.com|tiktok\.com|bing\.com|microsoft\.com|live\.com)$/i
+    .test(location.hostname);
+
+  const MEDIA_SEL ='img, picture, video, audio, canvas, svg, source, track, input, textarea, select, button';
+
+  // True when a class, id or src names an ad as a whole word: "ad", "ads",
+  // "ad-slot", "adsbygoogle", "banner-ad", "advert" — not "loaded" or "header".
+  const AD_WORD = /(^|[^a-z])(ads?|adv|advert\w*|adsbygoogle|adslot|adunit|adbox|adwrap\w*|sponsor\w*|gpt-ad\w*|google_ads\w*)([^a-z]|$)/i;
+  function namesAd(el) {
+    const cls = typeof el.className === 'string' ? el.className : el.getAttribute('class') || '';
+    return AD_WORD.test(cls) || AD_WORD.test(el.id || '') ||
+      AD_WORD.test((el.getAttribute('src') || '').replace(/^https?:\/\/[^/]+/, ''));
+  }
+
   function isAdIframe(el) {
     const src = el.getAttribute('src') || el.getAttribute('data-src') || '';
     if (!src) return false;
@@ -355,6 +369,10 @@
   }
 
   function scrub(root = document) {
+    // Big mainstream sites get only your own hides, never the ad guesses: they
+    // end up "guarded" when you use Hide an element on them, and their markup is
+    // too large and too unusual for heuristics written for anime mirrors.
+    if (MAINSTREAM) return;
     let removed = 0;
 
     killScamModals(root);
@@ -370,6 +388,8 @@
     try { nodes = root.querySelectorAll?.(AD_SELECTOR); } catch { nodes = null; }
     nodes?.forEach((n) => {
       if (isProtected(n)) return;
+      // substring selectors hit "thread-container", "uploads/…": confirm it
+      if (n.tagName !== 'INS' && n.tagName !== 'A' && !namesAd(n) && !isAdIframe(n)) return;
       n.remove();
       removed++;
     });
@@ -396,8 +416,12 @@
     // on a busy page, and getBoundingClientRect on each match forces layout. The
     // cheap tests therefore come first, and anything measured once is remembered
     // — an element that was not a collapsed ad slot a moment ago still isn't.
+    // `[class*="ad"]` alone matches "loaded", "header", "shadow", "thread" — on
+    // YouTube that hid every thumbnail (yt-core-image--loaded is an empty <img>).
+    // So the class/id must really name an ad, and media elements are never slots.
     root.querySelectorAll?.('[class*="ad"], [id*="ad"]').forEach((el) => {
       if (collapsed.has(el) || isProtected(el)) return;
+      if (el.matches(MEDIA_SEL) || !namesAd(el)) return;
       if (el.childElementCount || el.textContent.trim()) return;
       collapsed.add(el);
       const r = el.getBoundingClientRect?.();

@@ -29,6 +29,7 @@ const defaults = {
   sites: DEFAULT_SITES,
   allowDomains: [],       // extra domains a guarded site may open tabs to
   blockDomains: [],       // domains YOU blocked: never loaded, never opened as a tab
+  autoBlock: true,        // 3rd popup from one domain adds it to blockDomains
   userHides: {},          // { [domain]: [css selector, ...] } from the picker
   scoutDismissed: [],     // domains where the offer was declined — never ask again
   stats: {}               // { [domain]: { ads: n, popups: n } }
@@ -616,19 +617,29 @@ async function handleNewTab(tab) {
   // been asleep when the message arrived, so it can land well after us. Poll for
   // a second rather than closing a tab the user asked for: a popunder closing a
   // second late is invisible, a wanted tab closing is not.
-  for (let i = 0; i < 6; i++) {
-    if (await claimIntent(target)) return;
-    if (await userAskedRecently()) return;
-    if (i < 5) await new Promise((r) => setTimeout(r, 180));
-  }
-
   let targetDomain = '';
   try { targetDomain = registrableDomain(new URL(target).hostname); } catch { /* about:blank */ }
 
   const sameSite = targetDomain && targetDomain === openerDomain;
   const allowed = allowDomains.includes(targetDomain);
 
+  // Same-site and allowed tabs are left alone, so don't make them wait either.
   if (!strictMode && (sameSite || allowed)) return;
+
+  // A domain we already closed a popup for, or a known ad network, is not a
+  // link you ctrl-clicked: close it now instead of waiting out the intent poll.
+  // That wait is what made popups visibly open and then close.
+  const { popupCounts = {} } = await chrome.storage.local.get('popupCounts');
+  const known = !!popupCounts[targetDomain] || AD_HOST_RE.test(targetDomain);
+  if (!known) {
+    for (let i = 0; i < 4; i++) {
+      if (await claimIntent(target)) return;
+      if (await userAskedRecently()) return;
+      if (i < 3) await new Promise((r) => setTimeout(r, 120));
+    }
+  } else if (await claimIntent(target)) {
+    return;
+  }
 
   await markBlocked(tab.id);
   try {
@@ -638,7 +649,27 @@ async function handleNewTab(tab) {
     await bump(openerDomain, 'popups');
     await refreshBadge(openerId);
     await purge(target);
+    await countOffender(targetDomain);
   } catch { /* tab already gone */ }
+}
+
+// The third popup from the same domain puts it on your blocklist by itself, so
+// you never have to dig through the list for it. Never a guarded site, a player
+// host or an allowed domain; undo it with × under "Never show again".
+const AUTO_BLOCK_AT = 3;
+const AD_HOST_RE = /(doubleclick|googlesyndication|adnxs|adsterra|exoclick|exosrv|exdynsrv|realsrv|juicyads|popads|popcash|propeller|propu\.sh|hilltopads|clickadu|admaven|ad-maven|mgid|revcontent|onclick|zeroredirect|trafficjunky|adcash|yllix|monetag|bidgear|galaksion|tsyndicate|trafficstars)/i;
+
+async function countOffender(domain) {
+  if (!domain || !domain.includes('.')) return;
+  const { popupCounts = {} } = await chrome.storage.local.get('popupCounts');
+  popupCounts[domain] = (popupCounts[domain] || 0) + 1;
+  await chrome.storage.local.set({ popupCounts });
+
+  const { autoBlock, blockDomains, allowDomains, sites } = await getState();
+  if (!autoBlock || popupCounts[domain] < AUTO_BLOCK_AT) return;
+  if (blockDomains.includes(domain) || allowDomains.includes(domain)) return;
+  if (hostMatchesList(domain, [...sites, ...PLAYER_HOSTS, ...GLOBAL_EXCLUDES])) return;
+  await chrome.storage.local.set({ blockDomains: [...blockDomains, domain] });
 }
 
 // Tabs opened *by script* with no URL yet (window.open('') / 'about:blank', then

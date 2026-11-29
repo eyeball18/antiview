@@ -412,10 +412,43 @@ async function savePlayer(patch) {
   }
 })();
 
+// Newest popup that isn't blocked yet, one tap away on the main screen — no
+// switching to Lists and scrolling for it.
+function showLastPopup(recent) {
+  const box = $('lastPop');
+  const item = recent.find((r) => {
+    if (r.why === 'blocklist') return false;
+    try {
+      const d = registrableDomain(new URL(r.url).hostname);
+      return d && !hostMatchesBlocked(d);
+    } catch { return false; }
+  });
+  if (!item) { box.hidden = true; return; }
+  const site = registrableDomain(new URL(item.url).hostname);
+  $('lastPopHost').textContent = site;
+  box.hidden = false;
+  const btn = $('lastPopBlock');
+  btn.disabled = false;
+  btn.textContent = 'Never show again';
+  btn.onclick = async () => {
+    const res = await chrome.runtime.sendMessage({ type: 'antiview:block-domain', domain: site });
+    if (!res?.ok) return;
+    btn.textContent = '✓ Blocked';
+    btn.disabled = true;
+    state.blockDomains = (await chrome.storage.local.get('blockDomains')).blockDomains || [];
+    renderBlocked();
+  };
+}
+
+function hostMatchesBlocked(d) {
+  return (state.blockDomains || []).some((b) => d === b || d.endsWith('.' + b));
+}
+
 chrome.runtime.sendMessage({ type: 'antiview:recent' }, (res) => {
   const list = $('recentList');
   if (!res?.recent?.length) return;
   list.innerHTML = '';
+  showLastPopup(res.recent);
 
   for (const item of res.recent) {
     const li = document.createElement('li');

@@ -439,3 +439,9 @@ footer {
 }
 
 .ghost:hover { background: var(--fill); }
+
+/* one-tap block for the newest popup, in the top card */
+.last-pop { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; font-size: 13px; }
+.last-pop b { overflow-wrap: anywhere; }
+.last-pop .btn { width: auto; margin: 0; padding: 6px 10px; flex: none; }
+.last-pop[hidden] { display: none; }

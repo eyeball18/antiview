@@ -187,6 +187,12 @@ check, none of the caution the popunder backstop normally applies, because you
 have already said you never want it. It outranks the player carve-out too, so you
 can block an embed host that turned nasty. Undo it with the `×` next to it.
 
+The newest popup also shows in the popup's top card with a **Never show again**
+button, so there's no scrolling. And a domain that throws a third popup at you
+is added to the blocklist by itself (never a guarded site or player host).
+Popups from a domain already seen are closed at once, without the short wait
+that protects your own ctrl-clicks.
+
 **Hide an element.** For the ads that survive everything else. Click it in the
 popup, point at the ad, click. The element disappears and stays gone on that site
 from then on, applied as CSS before first paint on later visits. `↑`/`↓` widen
