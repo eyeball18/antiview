@@ -98,6 +98,18 @@ Plus, all switchable in the popup:
 if you then nudge with the arrow keys, the corrected length is remembered for
 that show, so the next episode's `S` lands right.
 
+## Quick actions
+
+- **On an ad tab that got through:** click the icon and press **Never show this
+  site again · close tab**, or press **Alt+Shift+B**. No list, no pasting links.
+- **Pause here for 5 minutes:** for a login or download that needs a popup.
+  Guarding comes back on its own.
+- Updates install themselves when the browser starts (after `update.cmd` has
+  been run once).
+- Besides its own rules, Antiview blocks the ~3,500 ad and tracker hosts in
+  Peter Lowe's list (`rules/hosts-pgl.txt`), the list uBlock Origin enables by
+  default.
+
 ## Backup and stats
 
 **Lists → Backup** exports your sites, blocklist, hidden elements and player

@@ -56,6 +56,9 @@ async function doSyncContentScripts() {
       // where the actual <video> lives
       matches = matchPatternsFor([...sites, ...PLAYER_HOSTS]);
     }
+    // sites you paused for a few minutes run without any of the scripts
+    const paused = activePaused(await loadPaused());
+    if (paused.length) excludeMatches = [...(excludeMatches || []), ...matchPatternsFor(paused)];
   }
 
   // The scout is the one script that runs outside the guarded set — that is the
@@ -202,6 +205,25 @@ async function syncAllowRules() {
     });
   }
 
+  // ~3,500 ad and tracker hosts from Peter Lowe's list (rules/hosts-pgl.txt,
+  // the list uBlock Origin enables by default), as ONE rule: requestDomains
+  // covers each host and its subdomains. The allow rules above still win.
+  const hosts = await loadHostList();
+  if (hosts.length) {
+    rules.push({
+      id: rules.length + 1,
+      priority: 1,
+      action: { type: 'block' },
+      condition: {
+        requestDomains: hosts,
+        resourceTypes: [
+          'main_frame', 'sub_frame', 'script', 'image', 'xmlhttprequest',
+          'stylesheet', 'object', 'ping', 'media', 'websocket', 'other'
+        ]
+      }
+    });
+  }
+
   try {
     const existing = await chrome.declarativeNetRequest.getDynamicRules();
     await chrome.declarativeNetRequest.updateDynamicRules({
@@ -210,6 +232,16 @@ async function syncAllowRules() {
     });
   } catch (err) {
     console.warn('[Antiview] could not sync allow rules', err);
+    // Never let the big host list cost the allow rules that keep players working.
+    if (hosts.length) {
+      try {
+        const existing = await chrome.declarativeNetRequest.getDynamicRules();
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: existing.map((r) => r.id),
+          addRules: rules.slice(0, -1)
+        });
+      } catch { /* nothing more to try */ }
+    }
   }
 }
 
@@ -250,8 +282,47 @@ async function autoUpdateOnStartup() {
   } catch { /* helper not installed */ }
 }
 
+// ---------------------------------------------------------------- pause
+//
+// "Pause on this site for 5 minutes": for a login or download that really needs
+// a popup. The scripts are unregistered for that site and the tab backstop
+// ignores it; an alarm puts everything back when the time is up.
+let pausedCache = {};
+const activePaused = (p) => Object.keys(p || {}).filter((d) => p[d] > Date.now());
+
+async function loadPaused() {
+  const { pausedSites = {} } = await chrome.storage.local.get('pausedSites');
+  pausedCache = pausedSites;
+  return pausedSites;
+}
+loadPaused();
+
+async function pauseSite(domain, minutes) {
+  const pausedSites = await loadPaused();
+  for (const d of Object.keys(pausedSites)) if (pausedSites[d] <= Date.now()) delete pausedSites[d];
+  if (minutes > 0) pausedSites[domain] = Date.now() + minutes * 60000;
+  else delete pausedSites[domain];
+  pausedCache = pausedSites;
+  await chrome.storage.local.set({ pausedSites });
+  if (minutes > 0) chrome.alarms.create('antiview-unpause', { when: pausedSites[domain] + 500 });
+}
+
+chrome.alarms?.onAlarm.addListener(async (a) => {
+  if (a.name !== 'antiview-unpause') return;
+  const pausedSites = await loadPaused();
+  for (const d of Object.keys(pausedSites)) if (pausedSites[d] <= Date.now()) delete pausedSites[d];
+  await chrome.storage.local.set({ pausedSites });
+  const next = Math.min(...Object.values(pausedSites));
+  if (Number.isFinite(next)) chrome.alarms.create('antiview-unpause', { when: next + 500 });
+});
+
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
+  if (changes.pausedSites) {
+    pausedCache = changes.pausedSites.newValue || {};
+    guardedTabs.clear();
+    syncContentScripts();
+  }
   if (changes.sites || changes.enabled || changes.guardEverywhere || changes.scout) {
     guardedTabs.clear();
     syncContentScripts();
@@ -408,6 +479,7 @@ async function domainOfTab(tabId) {
 
 function isGuarded(host, sites, guardEverywhere = false) {
   if (!host) return false;
+  if (hostMatchesList(host, activePaused(pausedCache))) return false;
   if (guardEverywhere) return !hostMatchesList(host, GLOBAL_EXCLUDES);
   return hostMatchesList(host, sites);
 }
@@ -466,6 +538,7 @@ async function autoGuardMirror(tabId, url) {
   let host;
   try { host = new URL(url).hostname.toLowerCase(); } catch { return; }
   if (isGuarded(host, sites) || hostMatchesList(host, GLOBAL_EXCLUDES)) return;
+  if (hostMatchesList(host, activePaused(pausedCache))) return;   // paused, not new
 
   const parent = mirrorOf(host, sites);
   if (!parent) return;
@@ -700,6 +773,26 @@ async function blockTab(tabId) {
 chrome.commands?.onCommand.addListener((cmd) => {
   if (cmd === 'block-this-tab') blockTab(null);
 });
+
+// Link-tracking hosts whose blocking breaks links you click (mails, watch
+// history), not ads.
+const HOST_LIST_SKIP = new Set([
+  'click.discord.com', 'click.email.microsoftemail.com', 'click.redditmail.com',
+  'c.apple.com', 'video-stats.video.google.com'
+]);
+let hostListCache = null;
+
+async function loadHostList() {
+  if (hostListCache) return hostListCache;
+  try {
+    const text = await (await fetch(chrome.runtime.getURL('rules/hosts-pgl.txt'))).text();
+    hostListCache = [...new Set(text.split(/\r?\n/).map((l) => l.trim().toLowerCase()))]
+      .filter((h) => h && !h.startsWith('#') && h.includes('.') && !HOST_LIST_SKIP.has(h));
+  } catch {
+    hostListCache = [];
+  }
+  return hostListCache;
+}
 
 async function countOffender(domain) {
   if (!domain || !domain.includes('.')) return;
@@ -1034,6 +1127,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           });
         }
         sendResponse({ ok: true, domain });
+        break;
+      }
+
+      case 'antiview:pause': {
+        await pauseSite(cleanDomain(msg.domain || ''), msg.minutes || 0);
+        sendResponse({ ok: true });
         break;
       }
 

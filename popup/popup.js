@@ -30,6 +30,15 @@ async function load() {
 
 const inList = (list) => hostMatchesList(currentHost, list);
 
+$('pauseSite').addEventListener('click', async () => {
+  const until = (state.pausedSites || {})[currentDomain] || 0;
+  const minutes = until > Date.now() ? 0 : 5;
+  await chrome.runtime.sendMessage({ type: 'antiview:pause', domain: currentDomain, minutes });
+  state.pausedSites = (await chrome.storage.local.get('pausedSites')).pausedSites || {};
+  render();
+  if (currentTabId !== null) chrome.tabs.reload(currentTabId);
+});
+
 $('blockTab').addEventListener('click', async () => {
   await chrome.runtime.sendMessage({ type: 'antiview:block-tab', tabId: currentTabId });
   window.close();
@@ -63,6 +72,16 @@ function renderHero() {
   btn.textContent = listed ? 'Stop guarding this site' : 'Guard this site';
   btn.classList.toggle('off', listed);
   btn.disabled = !currentDomain || state.guardEverywhere;
+
+  // Pause: for a login or download popup the site really needs.
+  const until = (state.pausedSites || {})[currentDomain] || 0;
+  const pausedNow = until > Date.now();
+  const pb = $('pauseSite');
+  pb.hidden = !currentDomain || (!guarded && !pausedNow) || state.guardEverywhere;
+  pb.textContent = pausedNow
+    ? `Paused, ${Math.ceil((until - Date.now()) / 60000)} min left · resume now`
+    : 'Pause here for 5 minutes';
+  if (pausedNow) $('siteState').textContent = 'paused — popups allowed for now';
 
   // On an ad tab that got through: one tap blocks it and closes it.
   $('blockTab').hidden = !currentDomain || guarded || inList(state.sites) ||
