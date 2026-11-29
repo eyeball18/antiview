@@ -92,8 +92,8 @@
         .card.in { transform: translate(-50%, 0); opacity: 1; }
         .mark {
           width: 10px; height: 10px; border-radius: 50%; flex: none;
-          background: linear-gradient(135deg, #a855f7, #7c3aed);
-          box-shadow: 0 0 10px rgba(168, 85, 247, .8);
+          background: linear-gradient(135deg, #2dd4bf, #0d9488);
+          box-shadow: 0 0 10px rgba(13, 148, 136, .8);
         }
         .text { min-width: 0; }
         .t { font-size: 13.5px; font-weight: 600; letter-spacing: -.1px; }

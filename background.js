@@ -941,7 +941,7 @@ async function refreshBadge(tabId) {
   // The block count wins; with nothing to count, a green arrow says an update
   // is waiting in the popup.
   const text = total ? String(total) : updateReady ? '↑' : '';
-  chrome.action.setBadgeBackgroundColor({ tabId, color: total ? '#7c3aed' : '#34c759' });
+  chrome.action.setBadgeBackgroundColor({ tabId, color: total ? '#0d9488' : '#34c759' });
   chrome.action.setBadgeText({ tabId, text });
 }
 

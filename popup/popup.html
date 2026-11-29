@@ -8,7 +8,7 @@
   <body>
     <header>
       <div class="brand">
-        <span class="dot"></span>
+        <img class="logo" src="../icons/icon48.png" alt="" />
         <h1>Antiview</h1>
       </div>
       <label class="switch" title="Enable or disable everything">
@@ -29,17 +29,19 @@
           <div class="stat"><b id="popCount">0</b><span>popups</span></div>
         </div>
       </div>
-      <button id="toggleSite" class="btn">Guard this site</button>
-      <button id="pauseSite" class="btn tinted" hidden>Pause here for 5 minutes</button>
-      <button id="pick" class="btn tinted">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        </svg>
-        Hide an element
-      </button>
-      <p class="pick-hint" id="pickHint">Point at an ad and click it. It stays hidden here from now on.</p>
+      <div class="actions">
+        <button id="pick" class="btn tinted">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Hide element
+        </button>
+        <button id="pauseSite" class="btn tinted" hidden>Pause 5 min</button>
+      </div>
       <button id="blockTab" class="btn danger" hidden>Never show this site again · close tab</button>
+      <button id="toggleSite" class="btn link">Guard this site</button>
+      <p class="pick-hint" id="pickHint">Point at an ad and click it. It stays hidden here from now on.</p>
       <div class="last-pop" id="lastPop" hidden>
         <span>Last popup: <b id="lastPopHost">—</b></span>
         <button id="lastPopBlock" class="btn tinted">Never show again</button>

@@ -447,3 +447,57 @@ footer {
 .last-pop[hidden] { display: none; }
 .btn.danger { background: #e5484d; color: #fff; }
 .btn[hidden] { display: none; }
+
+/* ================================================================ 1.7 theme
+   Teal brand to match the new shield icon; calmer, denser hero. */
+:root { --brand: #0d9488; --brand-2: #2dd4bf; --blue: #0d9488; --green: #10b981; }
+@media (prefers-color-scheme: dark) {
+  :root { --blue: #2dd4bf; --green: #34d399; --card: #18181b; --bg: #0b0b0d; }
+}
+
+.logo { width: 26px; height: 26px; border-radius: 7px; display: block; }
+.brand h1 { font-size: 20px; }
+
+.hero { padding: 14px 14px 12px; }
+.hero-top { align-items: center; }
+
+/* status as a pill with a live dot */
+.state {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 5px; padding: 2px 9px 2px 7px;
+  border-radius: 999px; background: var(--fill);
+  font-size: 12px; font-weight: 500;
+}
+.state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--label-3); }
+.state.on { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.state.on::before { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+/* stats as two small tiles */
+.stats { gap: 6px; }
+.stat {
+  align-items: center; min-width: 54px; padding: 6px 8px;
+  border-radius: 10px; background: var(--fill);
+}
+.stat b { font-size: 17px; line-height: 1.1; }
+.stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+
+/* compact buttons; the two everyday actions side by side */
+.btn { min-height: 38px; font-size: 14px; border-radius: 10px; }
+.actions { display: flex; gap: 8px; margin-bottom: 8px; }
+.actions .btn { flex: 1; margin: 0; }
+.actions .btn[hidden] { display: none; }
+
+.btn.tinted { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+.btn.link {
+  min-height: 30px; margin: 2px 0 0; background: none;
+  color: var(--label-2); font-size: 13px; font-weight: 500;
+}
+.btn.link.off { color: var(--red); background: none; }
+.btn.danger { background: var(--red); color: #fff; margin-bottom: 8px; }
+
+.pick-hint { text-align: center; }
+.last-pop { padding: 8px 10px; border-radius: 10px; background: var(--fill); }
+
+/* tabs: brand underline on the active one */
+.seg button.on { color: var(--blue); }
+.pick-hint { font-size: 11px; margin-top: 4px; }

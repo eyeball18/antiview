@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Anime Ad & Popup Blocker",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Blocks ads, ad iframes, click-hijack overlays and popup/popunder tabs on free anime streaming sites.",
   "permissions": [
     "declarativeNetRequest",
@@ -13,8 +13,12 @@
     "tabs",
     "webNavigation"
   ],
-  "optional_permissions": ["history"],
-  "host_permissions": ["<all_urls>"],
+  "optional_permissions": [
+    "history"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -24,18 +28,22 @@
     "default_title": "Anime Ad & Popup Blocker",
     "default_icon": {
       "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     }
   },
   "icons": {
     "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
   "commands": {
     "block-this-tab": {
-      "suggested_key": { "default": "Alt+Shift+B" },
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
       "description": "Never show this site again, and close the tab"
     }
   },

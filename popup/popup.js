@@ -63,8 +63,8 @@ function renderHero() {
   const guarded = isGuarded();
   const excluded = state.guardEverywhere && inList(GLOBAL_EXCLUDES);
   $('siteState').textContent = excluded
-    ? 'on the safe list — guard skipped here'
-    : guarded ? 'guarded — ads and popups blocked' : 'not guarded';
+    ? 'Safe list — skipped'
+    : guarded ? 'Protected' : 'Not protected';
   $('siteState').classList.toggle('on', guarded && !excluded);
 
   const btn = $('toggleSite');
@@ -79,9 +79,9 @@ function renderHero() {
   const pb = $('pauseSite');
   pb.hidden = !currentDomain || (!guarded && !pausedNow) || state.guardEverywhere;
   pb.textContent = pausedNow
-    ? `Paused, ${Math.ceil((until - Date.now()) / 60000)} min left · resume now`
-    : 'Pause here for 5 minutes';
-  if (pausedNow) $('siteState').textContent = 'paused — popups allowed for now';
+    ? `Resume (${Math.ceil((until - Date.now()) / 60000)} min left)`
+    : 'Pause 5 min';
+  if (pausedNow) $('siteState').textContent = 'Paused';
 
   // On an ad tab that got through: one tap blocks it and closes it.
   $('blockTab').hidden = !currentDomain || guarded || inList(state.sites) ||
