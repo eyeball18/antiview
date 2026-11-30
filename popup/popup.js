@@ -71,23 +71,36 @@ function renderHero() {
 
   const btn = $('toggleSite');
   const listed = inList(state.sites);
-  btn.textContent = listed ? 'Stop guarding this site' : 'Guard this site';
+  $('toggleSiteText').textContent = listed ? 'Stop guarding' : 'Guard this site';
   btn.classList.toggle('off', listed);
-  btn.disabled = !currentDomain || state.guardEverywhere;
+  btn.disabled = !currentDomain;
+  // "Guard everywhere" already covers every site, so there is nothing to add.
+  btn.hidden = state.guardEverywhere;
 
   // Pause: for a login or download popup the site really needs.
   const until = (state.pausedSites || {})[currentDomain] || 0;
   const pausedNow = until > Date.now();
   const pb = $('pauseSite');
   pb.hidden = !currentDomain || (!guarded && !pausedNow) || state.guardEverywhere;
-  pb.textContent = pausedNow
-    ? `Resume (${Math.ceil((until - Date.now()) / 60000)} min left)`
+  $('pauseSiteText').textContent = pausedNow
+    ? `Resume · ${Math.ceil((until - Date.now()) / 60000)} min`
     : 'Pause 5 min';
   if (pausedNow) $('siteState').textContent = 'Paused';
 
   // On an ad tab that got through: one tap blocks it and closes it.
-  $('blockTab').hidden = !currentDomain || guarded || inList(state.sites) ||
+  $('blockTab').hidden = !currentDomain || guarded || listed ||
     inList(GLOBAL_EXCLUDES) || !/^https?:/.test(currentUrl || '');
+
+  // One big main button, the rest small below it. Not protected: Guard is the
+  // main one. Protected (or guarding everywhere): Hide element is.
+  const guardFirst = !guarded && !state.guardEverywhere;
+  const main = guardFirst ? btn : $('pick');
+  const row = guardFirst ? [$('pick'), $('blockTab')] : [pb, btn];
+  const spare = [btn, $('pick'), pb, $('blockTab')].filter((b) => b !== main && !row.includes(b));
+  $('heroMain').replaceChildren(main);
+  $('heroRow').replaceChildren(...row);
+  $('heroSpare').replaceChildren(...spare);
+  $('heroRow').hidden = row.every((b) => b.hidden);
 
   const s = state.stats[currentDomain] || { ads: 0, popups: 0 };
   $('adCount').textContent = s.ads;
@@ -101,7 +114,9 @@ function renderHero() {
     ? 'Open a page first.'
     : guarded
       ? 'Click an ad on the page to hide it for good.'
-      : `Click an ad to hide it. Also guards ${currentDomain}.`;
+      : !$('blockTab').hidden
+        ? 'Block & close: never open this site again.'
+        : `Hide element also guards ${currentDomain}.`;
 }
 
 function removeButton(title, onClick) {

@@ -206,30 +206,40 @@ header {
 /* secondary: neutral, not a second accent */
 .btn.tinted { background: var(--fill-2); color: var(--text); }
 
-.btn.danger { background: var(--red-soft); color: var(--red); margin-top: 8px; }
-
-.btn.link {
-  height: 28px;
-  margin-top: 6px;
-  background: none;
-  color: var(--text-2);
-  font-size: 12px;
-  font-weight: 500;
+/* The site block: one big accent button (Guard, or Hide element once the
+   site is protected), two quiet ones side by side below it. */
+.hero-main .btn {
+  height: 40px;
+  gap: 8px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 14px;
 }
-.btn.link:hover { color: var(--text); filter: none; }
-.btn.link.off:hover { color: var(--red); }
+.hero-main .btn svg { width: 16px; height: 16px; }
 
-.actions { display: flex; gap: 8px; }
-.actions .btn { flex: 1; }
-/* "Hide element" is the one main action */
-.actions #pick { background: var(--accent); color: var(--accent-ink); }
+.hero-row { display: flex; gap: 8px; margin-top: 8px; }
+.hero-row .btn {
+  flex: 1;
+  min-width: 0;
+  background: var(--fill-2);
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hero-row #blockTab { color: var(--red); }
+.hero-row #toggleSite:hover { color: var(--red); filter: none; }
+
+/* the guard button shows a shield to add the site, a cross to stop */
+#toggleSite .ic-stop, #toggleSite.off .ic-guard { display: none; }
+#toggleSite.off .ic-stop { display: block; }
 
 .pick-hint {
   margin: 8px 0 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
   text-align: center;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 /* newest popup, one tap to block */

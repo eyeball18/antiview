@@ -29,19 +29,46 @@
           <div class="stat"><b id="popCount">0</b><span>popups</span></div>
         </div>
       </div>
-      <div class="actions">
-        <button id="pick" class="btn tinted">
+      <!-- One big main button, two quiet ones below. renderHero() moves the
+           buttons between the slots: not protected = Guard / Hide + Block,
+           protected = Hide / Pause + Stop guarding. -->
+      <div class="hero-main" id="heroMain">
+        <button id="toggleSite" class="btn">
+          <svg class="ic-guard" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M8 1.5 2.8 3.4v4.1c0 3.2 2.2 5.8 5.2 7 3-1.2 5.2-3.8 5.2-7V3.4L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="m5.6 8 1.7 1.7 3.2-3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="ic-stop" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span id="toggleSiteText">Guard this site</span>
+        </button>
+      </div>
+      <div class="hero-row" id="heroRow">
+        <button id="pick" class="btn">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
             <circle cx="8" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
           </svg>
           Hide element
         </button>
-        <button id="pauseSite" class="btn tinted" hidden>Pause 5 min</button>
+        <button id="pauseSite" class="btn" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M5.5 3.5v9M10.5 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="pauseSiteText">Pause 5 min</span>
+        </button>
+        <button id="blockTab" class="btn" hidden title="Never open this site again, and close this tab">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="m3.8 3.8 8.4 8.4" stroke="currentColor" stroke-width="1.6"/>
+          </svg>
+          Block &amp; close
+        </button>
       </div>
+      <!-- buttons not used in the current layout wait here (still findable by id) -->
+      <div id="heroSpare" hidden></div>
       <p class="pick-hint" id="pickHint">Click an ad on the page to hide it for good.</p>
-      <button id="blockTab" class="btn danger" hidden>Never show this site again · close tab</button>
-      <button id="toggleSite" class="btn link">Guard this site</button>
       <div class="last-pop" id="lastPop" hidden>
         <span>Last popup: <b id="lastPopHost">—</b></span>
         <button id="lastPopBlock" class="btn tinted">Never show again</button>
