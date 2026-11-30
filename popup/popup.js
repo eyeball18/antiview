@@ -581,8 +581,11 @@ $('updateBtn').addEventListener('click', async () => {
   }
   btn.disabled = false;
   btn.textContent = 'Retry';
-  $('updateBody').textContent = res?.setup
-    ? 'One-time setup: double-click update.cmd in the Antiview folder. After that, this button does it all.'
+  // "not found" / "forbidden" mean the helper isn't set up for this browser;
+  // anything else is a real failure, so show what it was.
+  const needsSetup = res?.setup && /not found|forbidden/i.test(res.error || '');
+  $('updateBody').textContent = needsSetup
+    ? 'One-time setup: double-click update.cmd in the Antiview folder. After that, updates install by themselves.'
     : `Update failed: ${res?.error || 'unknown error'}`;
 });
 

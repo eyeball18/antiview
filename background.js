@@ -273,13 +273,7 @@ chrome.runtime.onStartup.addListener(() => {
 async function autoUpdateOnStartup() {
   await checkForUpdate();
   const { updateReady } = await chrome.storage.local.get('updateReady');
-  if (!updateReady) return;
-  try {
-    chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
-      if (chrome.runtime.lastError || !res?.ok) return;
-      setTimeout(() => chrome.runtime.reload(), 300);
-    });
-  } catch { /* helper not installed */ }
+  if (updateReady) installUpdate();
 }
 
 // ---------------------------------------------------------------- pause
@@ -990,8 +984,28 @@ async function checkForUpdate() {
   } catch { /* offline — try again next time */ }
 }
 
-chrome.alarms?.onAlarm.addListener((a) => { if (a.name === UPDATE_ALARM) checkForUpdate(); });
-chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 360 });
+// Every hour: look for a new version and, if one is waiting, install it — but
+// only while no tab is playing sound, since the restart would drop the
+// player helpers (hotkeys, resume) on pages that are open. Not playing: it
+// installs the moment you pause or stop, no click needed.
+chrome.alarms?.onAlarm.addListener(async (a) => {
+  if (a.name !== UPDATE_ALARM) return;
+  await checkForUpdate();
+  const { updateReady } = await chrome.storage.local.get('updateReady');
+  if (!updateReady) return;
+  const playing = await chrome.tabs.query({ audible: true });
+  if (!playing.length) installUpdate();
+});
+chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 60 });
+
+function installUpdate() {
+  try {
+    chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
+      if (chrome.runtime.lastError || !res?.ok) return;
+      setTimeout(() => chrome.runtime.reload(), 300);
+    });
+  } catch { /* helper not installed */ }
+}
 
 chrome.tabs.onActivated.addListener(({ tabId }) => refreshBadge(tabId));
 
