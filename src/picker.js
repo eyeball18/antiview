@@ -291,7 +291,7 @@
     undoBtn.hidden = false;
 
     try {
-      chrome.runtime.sendMessage({ type: 'antiview:hide-add', selector });
+      chrome.runtime.sendMessage({ type: 'antiview:hide-add', selector })?.catch?.(() => {});
     } catch { /* worker asleep */ }
 
     target = null;
@@ -307,7 +307,7 @@
     else last.el.setAttribute('style', last.prevInline);
 
     try {
-      chrome.runtime.sendMessage({ type: 'antiview:hide-remove', selector: last.selector });
+      chrome.runtime.sendMessage({ type: 'antiview:hide-remove', selector: last.selector })?.catch?.(() => {});
     } catch { /* worker asleep */ }
 
     countEl.textContent = `${hiddenNow.length} hidden`;
@@ -390,7 +390,7 @@
     host.remove();
     target = null;
     hovered = null;
-    try { chrome.runtime.sendMessage({ type: 'antiview:picker-done' }); } catch { /* ignore */ }
+    try { chrome.runtime.sendMessage({ type: 'antiview:picker-done' })?.catch?.(() => {}); } catch { /* ignore */ }
   }
 
   shadow.querySelector('.done').addEventListener('click', stop);

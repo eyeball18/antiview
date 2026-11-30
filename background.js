@@ -1007,13 +1007,25 @@ chrome.alarms?.onAlarm.addListener(async (a) => {
 });
 chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 15 });
 
-function installUpdate() {
+// While the helper copies files in, the folder watch below must not restart
+// Antiview: a restart mid-copy cut the helper off and left old and new files
+// mixed, and on Edge the extension then stopped opening until reloaded by hand.
+const UPDATING_FOR = 3 * 60 * 1000;
+async function updateInProgress() {
+  const { updatingSince = 0 } = await chrome.storage.session.get('updatingSince').catch(() => ({}));
+  return Date.now() - updatingSince < UPDATING_FOR;
+}
+
+async function installUpdate() {
+  if (await updateInProgress()) return;
+  await chrome.storage.session.set({ updatingSince: Date.now() }).catch(() => {});
+  const done = () => chrome.storage.session.remove('updatingSince').catch(() => {});
   try {
     chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
-      if (chrome.runtime.lastError || !res?.ok) return;
+      if (chrome.runtime.lastError || !res?.ok) { done(); return; }
       setTimeout(() => chrome.runtime.reload(), 300);
     });
-  } catch { /* helper not installed */ }
+  } catch { done(); /* helper not installed */ }
 }
 
 // Folder watch. Antiview is loaded unpacked, so its files are read from disk:
@@ -1023,6 +1035,7 @@ function installUpdate() {
 const LOCAL_ALARM = 'antiview-local-check';
 async function checkLocalFiles() {
   try {
+    if (await updateInProgress()) return;   // the helper restarts us when it is done
     const res = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' });
     const { version } = await res.json();
     if (isNewer(version, chrome.runtime.getManifest().version)) chrome.runtime.reload();
@@ -1239,11 +1252,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       // files, then a reload picks them up. Done here rather than in the popup,
       // which closes the moment you click anywhere else.
       case 'antiview:self-update': {
-        chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
-          const err = chrome.runtime.lastError;
-          if (err) { sendResponse({ ok: false, setup: true, error: err.message }); return; }
-          sendResponse(res || { ok: false, error: 'no reply' });
-          if (res?.ok) setTimeout(() => chrome.runtime.reload(), 300);
+        const done = () => chrome.storage.session.remove('updatingSince').catch(() => {});
+        chrome.storage.session.set({ updatingSince: Date.now() }).catch(() => {}).then(() => {
+          chrome.runtime.sendNativeMessage('com.antiview.updater', { cmd: 'update' }, (res) => {
+            const err = chrome.runtime.lastError;
+            if (err) { done(); sendResponse({ ok: false, setup: true, error: err.message }); return; }
+            sendResponse(res || { ok: false, error: 'no reply' });
+            if (res?.ok) setTimeout(() => chrome.runtime.reload(), 300);
+            else done();
+          });
         });
         return true;
       }

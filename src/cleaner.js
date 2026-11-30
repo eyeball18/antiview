@@ -24,7 +24,7 @@
       const count = pending[kind];
       pending[kind] = 0;
       try {
-        chrome.runtime.sendMessage({ type: 'antiview:blocked', kind, count });
+        chrome.runtime.sendMessage({ type: 'antiview:blocked', kind, count })?.catch?.(() => {});
       } catch { /* worker asleep / context invalidated */ }
     }
   }
@@ -56,7 +56,7 @@
       if (now - lastGestureSent < 500) return;
       lastGestureSent = now;
       try {
-        chrome.runtime.sendMessage({ type: 'antiview:gesture' });
+        chrome.runtime.sendMessage({ type: 'antiview:gesture' })?.catch?.(() => {});
       } catch { /* worker asleep / context invalidated */ }
     }, true);
   }
@@ -69,7 +69,7 @@
     // user asked for this tab themselves — tell the worker to let it through
     if (typeof data.__antiviewIntent === 'string') {
       try {
-        chrome.runtime.sendMessage({ type: 'antiview:intent', url: data.__antiviewIntent });
+        chrome.runtime.sendMessage({ type: 'antiview:intent', url: data.__antiviewIntent })?.catch?.(() => {});
       } catch { /* worker asleep / context invalidated */ }
       return;
     }

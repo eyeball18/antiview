@@ -16,6 +16,14 @@
   const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
   if (typeof window.__antiviewPlayer === 'function' ? window.__antiviewPlayer() : window.__antiviewPlayer) return;
   window.__antiviewPlayer = alive;
+  // Storage that a cut-off old copy can still call without throwing
+  // "Extension context invalidated" from a video or timer callback.
+  const quiet = (p) => { p?.catch?.(() => {}); };
+  const local = {
+    get: (k, cb) => { if (!alive()) return; try { quiet(chrome.storage.local.get(k, (r) => { if (alive()) cb(r || {}); })); } catch { /* cut off */ } },
+    set: (o) => { if (!alive()) return; try { quiet(chrome.storage.local.set(o)); } catch { /* cut off */ } },
+    remove: (k) => { if (!alive()) return; try { quiet(chrome.storage.local.remove(k)); } catch { /* cut off */ } }
+  };
   // which build runs here, readable from the page (handy when testing updates)
   if (window.top === window) try { document.documentElement.dataset.antiview = chrome.runtime.getManifest().version; } catch { /* no root yet */ }
 
@@ -46,7 +54,7 @@
   let topTitle = isTop ? document.title : '';
   let topUrlWaiters = [];
 
-  chrome.storage.local.get({ player: DEFAULTS }, (res) => {
+  local.get({ player: DEFAULTS }, (res) => {
     cfg = { ...DEFAULTS, ...(res.player || {}) };
     // settings arrive after the first scan, so give these their chance now
     autoDub();
@@ -168,7 +176,7 @@
       case 'volume': {
         v.muted = false;
         v.volume = Math.max(0, Math.min(1, +(v.volume + arg).toFixed(2)));
-        if (cfg.rememberVolume) chrome.storage.local.set({ lastVolume: v.volume });
+        if (cfg.rememberVolume) local.set({ lastVolume: v.volume });
         toast(`🔊 ${Math.round(v.volume * 100)}%`);
         return true;
       }
@@ -291,7 +299,7 @@
   let skipByShow = {};
   let lastSkip = null;
 
-  chrome.storage.local.get('skipByShow', (res) => { skipByShow = res.skipByShow || {}; });
+  local.get('skipByShow', (res) => { skipByShow = res.skipByShow || {}; });
 
   // The episode page's URL without the episode part.
   function showKey() {
@@ -312,7 +320,7 @@
     if (length < 10 || length > 300) return;
     skipByShow[lastSkip.show] = length;
     lastSkip.at = Date.now();   // keep learning while you keep nudging
-    chrome.storage.local.set({ skipByShow });
+    local.set({ skipByShow });
   }
 
   // Auto-skip: the button often appears by a class or style change, not a new
@@ -408,18 +416,18 @@
     v.__antiviewWired = true;
 
     if (cfg.rememberVolume) {
-      chrome.storage.local.get('lastVolume', ({ lastVolume }) => {
+      local.get('lastVolume', ({ lastVolume }) => {
         if (typeof lastVolume === 'number') v.volume = lastVolume;
       });
       v.addEventListener('volumechange', () => {
-        if (!v.muted) chrome.storage.local.set({ lastVolume: v.volume });
+        if (!v.muted) local.set({ lastVolume: v.volume });
       });
     }
 
     if (cfg.rememberPosition) whenTopUrl().then(() => {
       const key = positionKey();
 
-      chrome.storage.local.get(key, (res) => {
+      local.get(key, (res) => {
         const saved = res[key];
         // only offer a resume that is worth resuming
         if (!saved || saved.t < 60) return;
@@ -442,18 +450,18 @@
         // lands on this time.
         const title = (isTop ? document.title : topTitle) || '';
         const url = (topUrl || location.href).split('#')[0];
-        chrome.storage.local.set({ [key]: { t: v.currentTime, at: now } });
+        local.set({ [key]: { t: v.currentTime, at: now } });
         // Only episodes go into Continue watching: not songs, clips or ads
         // (under 5 min), and not YouTube and the like.
         if (!(v.duration >= 300 && v.duration !== Infinity) || notAShow(url)) return;
         const entry = { url, title, t: v.currentTime, dur: v.duration, at: now };
-        chrome.storage.local.get('watchHistory', ({ watchHistory }) => {
+        local.get('watchHistory', ({ watchHistory }) => {
           const list = (Array.isArray(watchHistory) ? watchHistory : []).filter((e) => e.url !== url);
-          chrome.storage.local.set({ lastWatched: entry, watchHistory: [entry, ...list].slice(0, 30) });
+          local.set({ lastWatched: entry, watchHistory: [entry, ...list].slice(0, 30) });
         });
       });
 
-      v.addEventListener('ended', () => chrome.storage.local.remove(key));
+      v.addEventListener('ended', () => local.remove(key));
     });
 
     v.addEventListener('ended', onEnded);
@@ -784,7 +792,7 @@
   }
 
   let toggleFails = {};
-  chrome.storage.local.get('siteToggleFails', (res) => { toggleFails = res.siteToggleFails || {}; });
+  local.get('siteToggleFails', (res) => { toggleFails = res.siteToggleFails || {}; });
   const toggledHere = new Set();
   let toggledPath = '';
 
@@ -817,7 +825,7 @@
         if (now.some((x) => toggleState(x.el) === true)) toast(`turned on the site's ${text}`);
         else {
           toggleFails[id] = 1;
-          chrome.storage.local.set({ siteToggleFails: toggleFails });
+          local.set({ siteToggleFails: toggleFails });
         }
       }, 700);
     }

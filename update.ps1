@@ -66,7 +66,11 @@ try {
   if ([version]$new -lt [version]$old) { throw "GitHub has $new, which is older than this copy ($old)" }
 
   if ([version]$new -gt [version]$old) {
-    Copy-Item (Join-Path $src.FullName '*') $here -Recurse -Force
+    # manifest.json last: Antiview restarts the moment it sees a newer version
+    # there, so every other file has to be in place first.
+    Get-ChildItem $src.FullName -Force | Where-Object Name -ne 'manifest.json' |
+      ForEach-Object { Copy-Item $_.FullName $here -Recurse -Force }
+    Copy-Item (Join-Path $src.FullName 'manifest.json') $here -Force
   }
   Register-Helper
 
