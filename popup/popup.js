@@ -442,14 +442,11 @@ async function savePlayer(patch) {
   try {
     const sets = await chrome.declarativeNetRequest.getEnabledRulesets();
     const active = sets.includes('adnets');
-    let matched = 0;
-    try {
-      const res = await chrome.declarativeNetRequest.getMatchedRules({});
-      matched = res?.rulesMatchedInfo?.length || 0;
-    } catch { /* feedback permission unavailable */ }
-
+    // No getMatchedRules here: it makes the browser itself list every request
+    // blocked this session, thousands after a long evening of ad-heavy sites,
+    // and opening the popup twice could freeze all of Edge while it did.
     if (active) {
-      el.textContent = `network rules live · ${matched} blocked this session`;
+      el.textContent = 'network rules live';
       el.className = 'diag good';
     } else {
       el.textContent = 'network rules NOT loaded — reload on chrome://extensions';
