@@ -16,6 +16,8 @@
   const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
   if (typeof window.__antiviewPlayer === 'function' ? window.__antiviewPlayer() : window.__antiviewPlayer) return;
   window.__antiviewPlayer = alive;
+  // which build runs here, readable from the page (handy when testing updates)
+  if (window.top === window) try { document.documentElement.dataset.antiview = chrome.runtime.getManifest().version; } catch { /* no root yet */ }
 
   const DEFAULTS = {
     hotkeys: true,
@@ -770,7 +772,7 @@
   let toggledPath = '';
 
   function syncSiteToggles() {
-    if (!isTop || !(cfg.autoSkip || cfg.autoNext || cfg.autoDub)) return;
+    if (!(isTop || deepAll('video').length) || !(cfg.autoSkip || cfg.autoNext || cfg.autoDub)) return;
     if (toggledPath !== location.pathname) { toggledPath = location.pathname; toggledHere.clear(); }
     if (!pageHasPlayer()) return;
 
