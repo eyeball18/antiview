@@ -976,7 +976,7 @@ async function refreshBadge(tabId) {
 
 // ---------------------------------------------------------------- update check
 
-const REPO_MANIFEST = 'https://raw.githubusercontent.com/iooioioioi/antiview/main/manifest.json';
+const REPO_MANIFEST = 'https://raw.githubusercontent.com/eyeball18/antiview/main/manifest.json';
 const UPDATE_ALARM = 'antiview-update-check';
 
 const isNewer = (a, b) => {

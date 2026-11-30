@@ -11,7 +11,7 @@ param([switch]$Json, [switch]$RegisterOnly)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # also makes the download ~10x faster
-$repo = 'iooioioioi/antiview'
+$repo = 'eyeball18/antiview'
 $here = $PSScriptRoot
 $hostName = 'com.antiview.updater'
 

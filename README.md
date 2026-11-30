@@ -5,7 +5,7 @@ popups/popunders** on free anime streaming sites.
 
 ## Install (Windows, Chrome or Edge)
 
-1. Download **[Antiview-Setup.cmd](https://github.com/iooioioioi/antiview/releases/latest/download/Antiview-Setup.cmd)**
+1. Download **[Antiview-Setup.cmd](https://github.com/eyeball18/antiview/releases/latest/download/Antiview-Setup.cmd)**
    and double-click it. (If Windows asks, click **More info → Run anyway**.)
    It puts Antiview in `Documents\Antiview`, sets up automatic updates and
    opens a browser window.

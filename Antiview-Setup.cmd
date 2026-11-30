@@ -10,7 +10,7 @@ goto :eof
 #>
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$repo = 'iooioioioi/antiview'
+$repo = 'eyeball18/antiview'
 # Documents, so the folder is one click away in the Load unpacked window.
 $dest = if ($env:ANTIVIEW_DEST) { $env:ANTIVIEW_DEST } else { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Antiview' }
 $tmp = Join-Path $env:TEMP ('antiview-setup-' + [guid]::NewGuid())

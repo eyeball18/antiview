@@ -564,7 +564,7 @@ chrome.runtime.sendMessage({ type: 'antiview:recent' }, (res) => {
 // Compares this copy's version with the one on GitHub. An extension can't
 // replace its own files, so the Update button asks the helper that update.cmd
 // installs (updater/) to do it, then the worker reloads the extension.
-const REPO_MANIFEST = 'https://raw.githubusercontent.com/iooioioioi/antiview/main/manifest.json';
+const REPO_MANIFEST = 'https://raw.githubusercontent.com/eyeball18/antiview/main/manifest.json';
 
 const newer = (a, b) => {
   const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
