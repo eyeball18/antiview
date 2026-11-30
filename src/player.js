@@ -706,8 +706,14 @@
   const SITE_TOGGLES = [
     { pref: 'autoSkip', re: /^auto[\s-]?skip( intro| op| opening)?$/i },
     { pref: 'autoNext', re: /^auto[\s-]?next( episode| ep)?$/i },
-    { pref: 'autoNext', re: /^auto[\s-]?play$/i }
+    { pref: 'autoNext', re: /^auto[\s-]?play$/i },
+    // aniflix: an "English Dub" switch in the player menu (only a real switch,
+    // never a plain Dub server button, which autoDub handles)
+    { pref: 'autoDub', re: /^(english |eng )?dub(bed)?$/i, needsSwitch: true }
   ];
+
+  const SWITCH = '[role="switch"], input[type="checkbox"], .toggle-switch, [class*="switch" i]';
+  const SWITCH_ON = /\b(checked|active|on|is-on|enabled)\b/i;
 
   // true / false when the switch says so, null when it can't be told.
   function toggleState(el) {
@@ -717,6 +723,15 @@
     const box = el.querySelector('input[type="checkbox"]') ||
       (el.tagName === 'LABEL' && el.control?.type === 'checkbox' ? el.control : null);
     if (box) return box.checked;
+    // a switch drawn with divs (aniflix .toggle-switch.checked). Its class can
+    // only be read as "off" once some switch on the page proves the "on" class.
+    const sw = el.querySelector(SWITCH);
+    if (sw) {
+      const aria = sw.getAttribute('aria-checked');
+      if (aria) return aria === 'true';
+      if (SWITCH_ON.test(String(sw.className))) return true;
+      return deepAll(SWITCH).some((x) => SWITCH_ON.test(String(x.className))) ? false : null;
+    }
     const icon = el.querySelector('i, svg');
     const ic = String(icon?.className?.baseVal ?? icon?.className ?? '');
     if (/\bfa-(check|check-square|square-check|toggle-on)\b/.test(ic)) return true;
@@ -731,12 +746,20 @@
 
   function findSiteToggles() {
     const out = [];
-    for (const el of deepAll('button, [role="button"], [role="switch"], [role="checkbox"], label, .ctrl, [class*="toggle" i]')) {
+    // controls, plus the row around each drawn switch (aniflix rows are plain divs)
+    const pool = new Set([
+      ...deepAll('button, [role="button"], [role="switch"], [role="checkbox"], label, .ctrl, [class*="toggle" i]'),
+      ...deepAll(SWITCH).map((sw) => sw.parentElement).filter(Boolean)
+    ]);
+    for (const el of pool) {
       if (el.childElementCount > 4) continue;
       const text = ownText(el);
       if (!text || text.length > 24) continue;
       const t = SITE_TOGGLES.find((x) => x.re.test(text));
-      if (t && visible(el)) out.push({ el, pref: t.pref, text });
+      if (!t || (t.needsSwitch && !el.querySelector(SWITCH) && !el.matches('[role="switch"]'))) continue;
+      // switches often sit in a closed settings menu; a click still reaches them
+      const inMenu = el.closest('[class*="popover" i], [class*="menu" i], [class*="setting" i], [id*="setting" i], [class*="dropdown" i]');
+      if (visible(el) || inMenu) out.push({ el, pref: t.pref, kind: SITE_TOGGLES.indexOf(t), text });
     }
     return out;
   }
@@ -747,22 +770,32 @@
   let toggledPath = '';
 
   function syncSiteToggles() {
-    if (!isTop || !(cfg.autoSkip || cfg.autoNext)) return;
+    if (!isTop || !(cfg.autoSkip || cfg.autoNext || cfg.autoDub)) return;
     if (toggledPath !== location.pathname) { toggledPath = location.pathname; toggledHere.clear(); }
     if (!pageHasPlayer()) return;
 
-    for (const { el, pref, text } of findSiteToggles()) {
+    // Sites keep copies of one switch (aniflix: desktop menu + mobile drawer)
+    // that can disagree. A kind counts as on when any copy reads on, and only
+    // its first copy is ever clicked.
+    const kinds = new Map();
+    for (const t of findSiteToggles()) {
+      if (!kinds.has(t.kind)) kinds.set(t.kind, []);
+      kinds.get(t.kind).push(t);
+    }
+    for (const [kind, copies] of kinds) {
+      const { el, pref, text } = copies[0];
       if (!cfg[pref]) continue;
-      const id = location.hostname + '|' + text.toLowerCase();
+      const id = location.hostname + '|' + kind;
       if (toggledHere.has(id) || toggleFails[id]) continue;
-      if (toggleState(el) !== false) continue;          // on already, or can't tell
+      const states = copies.map((c) => toggleState(c.el));
+      if (states.includes(true) || states[0] !== false) continue;   // on, or can't tell
       toggledHere.add(id);
       el.click();
-      // Check it took. If the state reads the same afterwards, the switch can't
-      // be read on this site: stop touching it rather than flip it every visit.
+      // Check it took. If it still reads off, the switch can't be read on this
+      // site: stop touching it rather than flip it every visit.
       setTimeout(() => {
-        const now = findSiteToggles().find((x) => x.text === text);
-        if (now && toggleState(now.el) === true) toast(`turned on the site's ${text}`);
+        const now = findSiteToggles().filter((x) => x.kind === kind);
+        if (now.some((x) => toggleState(x.el) === true)) toast(`turned on the site's ${text}`);
         else {
           toggleFails[id] = 1;
           chrome.storage.local.set({ siteToggleFails: toggleFails });
@@ -773,7 +806,7 @@
 
   // The site moves on by itself when its own Auto Next is on, so ours stays out.
   const siteHandlesNext = () =>
-    findSiteToggles().some((x) => /next/i.test(x.text) && toggleState(x.el) === true);
+    findSiteToggles().some((x) => x.kind === 1 && toggleState(x.el) === true);
 
   // ---------------------------------------------------------------- next episode
 
