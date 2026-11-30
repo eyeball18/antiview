@@ -90,6 +90,10 @@
         <div class="fav-list" id="favList"></div>
         <button id="favAdd" class="fav-add" title="Save this site for one-click access">★ Save site</button>
       </div>
+      <div class="suggest" id="suggest" hidden>
+        <span class="suggest-label">Works well with Antiview</span>
+        <div class="suggest-list" id="suggestList"></div>
+      </div>
     </section>
 
     <!-- panes -------------------------------------------------------------- -->
@@ -120,6 +124,16 @@
           </span>
           <span class="switch">
             <input type="checkbox" id="scout" />
+            <span class="track"><span class="knob"></span></span>
+          </span>
+        </label>
+        <label class="row">
+          <span class="row-text">
+            <strong>Smoother pages</strong>
+            <em>Turns off glass-blur effects, which make some sites lag</em>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="smoothPages" />
             <span class="track"><span class="knob"></span></span>
           </span>
         </label>

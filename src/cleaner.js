@@ -456,6 +456,7 @@
         sweepScheduled = false;
         lastSweep = Date.now();
         scrub(document);
+        maybeSmooth();
       }, { timeout: 1000 });
     }, wait);
   }
@@ -491,6 +492,90 @@
     if (needSweep) scheduleSweep();
   });
 
+  // ---------------------------------------------------------------- smoother pages
+  //
+  // A frosted-glass bar (backdrop-filter: blur) over a playing video makes the
+  // GPU re-blur that strip on every frame. On aniflix that one header took the
+  // page from ~57 fps to ~47, and far lower on a busy PC. The blur is swapped
+  // for the bar's own colour made nearly opaque: it looks the same, costs nothing.
+  let smooth = true;
+  const smoothedList = [];
+  const smoothedSet = new WeakSet();
+  let lastSmooth = 0;
+
+  // Any CSS colour (rgb, oklab, color(...)) to [r, g, b, alpha] via one canvas pixel.
+  let px = null;
+  const rgbaOf = (color) => {
+    try {
+      px = px || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      px.clearRect(0, 0, 1, 1);
+      px.fillStyle = '#000';
+      px.fillStyle = color;
+      px.fillRect(0, 0, 1, 1);
+      const d = px.getImageData(0, 0, 1, 1).data;
+      return [d[0], d[1], d[2], d[3] / 255];
+    } catch { return [0, 0, 0, 1]; }
+  };
+
+  function smoothPass() {
+    if (!smooth || !document.body) return;
+    lastSmooth = Date.now();
+    for (const el of document.body.getElementsByTagName('*')) {
+      if (smoothedSet.has(el)) continue;
+      let st;
+      try { st = getComputedStyle(el); } catch { continue; }
+      const bf = st.backdropFilter || st.webkitBackdropFilter;
+      if (!bf || !bf.includes('blur')) continue;
+      smoothedSet.add(el);
+      const prev = ['backdrop-filter', '-webkit-backdrop-filter', 'background-color']
+        .map((p) => [p, el.style.getPropertyValue(p), el.style.getPropertyPriority(p)]);
+      smoothedList.push([el, prev]);
+      el.style.setProperty('backdrop-filter', 'none', 'important');
+      el.style.setProperty('-webkit-backdrop-filter', 'none', 'important');
+      // A dark see-through bar gets nearly solid so text scrolling under it
+      // stays hidden, as the blur did. Light glass (a search box at 10% white)
+      // only loses the blur: making it solid would turn it white.
+      const [r, g, b, a] = rgbaOf(st.backgroundColor);
+      const dark = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
+      if (dark && a >= 0.3 && a < 0.92) {
+        el.style.setProperty('background-color', `rgba(${r}, ${g}, ${b}, 0.92)`, 'important');
+      }
+    }
+  }
+
+  function unsmooth() {
+    for (const [el, prev] of smoothedList.splice(0)) {
+      smoothedSet.delete(el);
+      for (const [p, v, pri] of prev) {
+        if (v) el.style.setProperty(p, v, pri); else el.style.removeProperty(p);
+      }
+    }
+  }
+
+  // New bars arrive with the page's own updates; a full pass is a few ms, so
+  // it rides along with the sweep at most every 3 s.
+  const maybeSmooth = () => { if (smooth && Date.now() - lastSmooth > 3000) smoothPass(); };
+  // Headers often turn glassy only once you scroll (a class change, no new
+  // nodes), so look again while scrolling, at most once a second.
+  let lastScrollSmooth = 0;
+  window.addEventListener('scroll', () => {
+    if (!smooth || Date.now() - lastScrollSmooth < 1000) return;
+    lastScrollSmooth = Date.now();
+    setTimeout(smoothPass, 250);   // after the page's own scroll handler swapped classes
+  }, { passive: true, capture: true });
+
+  try {
+    chrome.storage.local.get('smoothPages', ({ smoothPages }) => {
+      smooth = smoothPages !== false;
+      if (smooth) smoothPass();
+    });
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes.smoothPages) return;
+      smooth = changes.smoothPages.newValue !== false;
+      if (smooth) smoothPass(); else unsmooth();
+    });
+  } catch { /* context invalidated */ }
+
   function start() {
     if (!document.documentElement) return;
     observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -498,6 +583,6 @@
   }
 
   start();
-  document.addEventListener('DOMContentLoaded', () => scrub(document));
-  window.addEventListener('load', () => setTimeout(() => scrub(document), 500));
+  document.addEventListener('DOMContentLoaded', () => { scrub(document); smoothPass(); });
+  window.addEventListener('load', () => setTimeout(() => { scrub(document); smoothPass(); }, 500));
 })();

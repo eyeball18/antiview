@@ -288,6 +288,7 @@
 
   let swallowUntil = 0;
   let passThrough = null;
+  let passPoint = [0, 0];
 
   window.addEventListener('pointerdown', (e) => {
     if (!e.isTrusted || e.button !== 0 || hasModifier(e)) return;
@@ -300,6 +301,7 @@
     report('popup', (trap.closest('a[href]') || trap.querySelector('a[href]'))?.href || 'overlay');
     const under = document.elementFromPoint(e.clientX, e.clientY);
     passThrough = under && !trap.contains(under) ? under : null;
+    passPoint = [e.clientX, e.clientY];
     swallowUntil = Date.now() + 1500;
   }, true);
 
@@ -317,10 +319,21 @@
       passThrough = null;
       if (!el?.isConnected) return;
       try {
-        el.focus?.({ preventScroll: true });
         if (el instanceof HTMLVideoElement) { el.paused ? el.play() : el.pause(); return; }
         gestureUntil = Date.now() + 1000;
-        nativeClickRef.call(el);
+        // Under the pointer is usually the icon, not the button: an SVG <path>
+        // inside a play button. SVG has no .click(), so that used to throw and
+        // the click was lost (aniwatch's "click play to verify" needed two).
+        // Click the control around it; anything else gets a real click event.
+        const target = el.closest('button, a[href], [role="button"], input, label, select, summary') || el;
+        target.focus?.({ preventScroll: true });
+        if (target instanceof HTMLElement) nativeClickRef.call(target);
+        else {
+          nativeDispatch.call(target, new MouseEvent('click', {
+            bubbles: true, cancelable: true, composed: true, view: window,
+            clientX: passPoint[0], clientY: passPoint[1]
+          }));
+        }
       } catch { /* element went away */ }
     }, true);
   }

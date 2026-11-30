@@ -215,6 +215,7 @@ function render() {
   $('purge').checked = !!state.purgeHistory;
   $('autoMirror').checked = state.autoMirror !== false;
   $('scout').checked = state.scout !== false;
+  $('smoothPages').checked = state.smoothPages !== false;
 
   renderHero();
   renderHides();
@@ -240,6 +241,7 @@ for (const tab of document.querySelectorAll('.seg button')) {
 $('enabled').addEventListener('change', (e) => save({ enabled: e.target.checked }));
 $('strict').addEventListener('change', (e) => save({ strictMode: e.target.checked }));
 $('autoMirror').addEventListener('change', (e) => save({ autoMirror: e.target.checked }));
+$('smoothPages').addEventListener('change', (e) => save({ smoothPages: e.target.checked }));
 $('scout').addEventListener('change', (e) => save({ scout: e.target.checked }));
 
 $('purge').addEventListener('change', async (e) => {
@@ -309,7 +311,7 @@ $('openStats').addEventListener('click', () => {
 // What a backup carries. Counters and per-episode resume points stay behind:
 // they belong to the browser they were collected in.
 const LIST_KEYS = ['sites', 'blockDomains', 'allowDomains', 'scoutDismissed'];
-const FLAG_KEYS = ['strictMode', 'guardEverywhere', 'autoMirror', 'scout'];
+const FLAG_KEYS = ['strictMode', 'guardEverywhere', 'autoMirror', 'scout', 'smoothPages'];
 
 $('exportBtn').addEventListener('click', async () => {
   const all = await chrome.storage.local.get([...LIST_KEYS, ...FLAG_KEYS, 'userHides', 'player', 'skipByShow']);
@@ -667,6 +669,37 @@ async function renderFavs() {
   const saved = favSites.some((f) => f.host === currentHost);
   const add = $('favAdd');
   add.hidden = !currentHost || saved || !/^https?:/.test(currentUrl);
+  renderSuggest(favSites);
+}
+
+// Sites tested with Antiview (ads, popups, player tools). Shown until saved.
+// Opening one guards it first, so the very first visit is already protected.
+const SUGGESTED = ['aniwatch.one', 'aniwatch.co.at', 'aniwaves.tv', 'aniflix.uno'];
+
+function renderSuggest(favSites) {
+  const have = (h) => favSites.some((f) => f.host.replace(/^www\./, '') === h);
+  const list = $('suggestList');
+  list.innerHTML = '';
+  for (const host of SUGGESTED.filter((h) => !have(h))) {
+    const chip = document.createElement('span');
+    chip.className = 'fav';
+    const go = document.createElement('button');
+    go.className = 'fav-go';
+    const url = `https://${host}/`;
+    const img = document.createElement('img');
+    img.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
+    img.alt = '';
+    go.append(img, document.createTextNode(host));
+    go.title = `Guard and open ${host}`;
+    go.addEventListener('click', async () => {
+      if (!hostMatchesList(host, state.sites)) await save({ sites: [...state.sites, host] });
+      chrome.tabs.create({ url });
+      window.close();
+    });
+    chip.append(go);
+    list.append(chip);
+  }
+  $('suggest').hidden = !list.childElementCount;
 }
 
 $('favAdd').addEventListener('click', async () => {

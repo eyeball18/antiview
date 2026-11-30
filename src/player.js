@@ -940,9 +940,21 @@
   // ---------------------------------------------------------------- observe
 
   scanVideos();
-  const observer = new MutationObserver(() => {
-    clearTimeout(observer.__t);
-    observer.__t = setTimeout(scanVideos, 300);
+  // At most one scan a second. This used to wait for 300 ms of quiet, which a
+  // player clock ticking every 250 ms never gives, so late videos, dub and the
+  // site's switches were never looked at. Text-only changes (that clock, a
+  // subtitle line's words) add no elements and are skipped outright.
+  let scanQueued = false;
+  let lastScan = 0;
+  const observer = new MutationObserver((records) => {
+    if (scanQueued) return;
+    if (!records.some((r) => { for (const n of r.addedNodes) if (n.nodeType === 1) return true; return false; })) return;
+    scanQueued = true;
+    setTimeout(() => {
+      scanQueued = false;
+      lastScan = Date.now();
+      scanVideos();
+    }, Math.max(300, 1000 - (Date.now() - lastScan)));
   });
   if (document.documentElement) {
     observer.observe(document.documentElement, { childList: true, subtree: true });
