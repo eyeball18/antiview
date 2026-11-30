@@ -78,19 +78,20 @@
     <!-- watch: continue + saved sites ---------------------------------------- -->
     <div id="cwBlock" hidden>
       <div class="label">Continue watching</div>
-      <section class="card">
-        <button id="continue" class="continue">
+      <section class="card cw-list" id="cwList"></section>
+      <template id="cwRow">
+        <button class="continue">
           <span class="play" aria-hidden="true"></span>
           <span class="cw-text">
-            <strong id="cwTitle">—</strong>
-            <span class="cw-meta" id="cwMeta"></span>
+            <strong class="cw-title">—</strong>
+            <span class="cw-meta"></span>
             <span class="cw-prog">
-              <span class="cw-bar"><span id="cwFill"></span></span>
-              <span class="cw-time" id="cwTime"></span>
+              <span class="cw-bar"><span class="cw-fill"></span></span>
+              <span class="cw-time"></span>
             </span>
           </span>
         </button>
-      </section>
+      </template>
     </div>
 
     <div class="label" id="sitesLabel">Your sites</div>

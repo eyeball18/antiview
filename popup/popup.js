@@ -645,20 +645,72 @@ export function cleanTitle(raw, host) {
   return { name: text || host, ep };
 }
 
+// Big general video sites: not episodes. Same list as NOT_SHOWS in src/player.js.
+const NOT_SHOWS = ['youtube.com', 'youtu.be', 'twitch.tv', 'kick.com', 'vimeo.com', 'tiktok.com',
+  'facebook.com', 'instagram.com', 'x.com', 'twitter.com', 'reddit.com', 'dailymotion.com',
+  'spotify.com', 'soundcloud.com', 'roblox.com', 'discord.com'];
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
+const notAShow = (host) => !host || NOT_SHOWS.some((d) => host === d || host.endsWith('.' + d));
+
+// Show name from the address, for positions saved before titles were kept:
+//   /watch/black-clover-2nd-season-82769/ep-2 -> Black Clover 2nd Season, 2
+export function titleFromUrl(url) {
+  let path = [];
+  try { path = new URL(url).pathname.split('/').filter(Boolean).map(decodeURIComponent); } catch { return { name: '', ep: '' }; }
+  let ep = '';
+  const slugs = [];
+  for (const seg of path) {
+    const e = seg.match(/^(?:ep|episode)[-_]?(\d+)$/i);
+    if (e) { ep = e[1]; continue; }
+    if (/^(watch|anime|series|stream|v|play|tv)$/i.test(seg) || !/[a-z]{3}/i.test(seg)) continue;
+    if (/\d/.test(seg) && !/[-_]/.test(seg)) continue;   // a random id like a8f3k2, not a name
+    slugs.push(seg);
+  }
+  let slug = slugs.sort((a, b) => b.length - a.length)[0] || '';
+  const inSlug = slug.match(/[-_](?:ep|episode)[-_]?(\d+)$/i);
+  if (inSlug) { ep = ep || inSlug[1]; slug = slug.slice(0, inSlug.index); }
+  slug = slug.replace(/\.\w+$/, '').replace(/[-_]\d{3,}$/, '');   // site's id, e.g. -82769
+  const name = slug.split(/[-_]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+  return { name, ep };
+}
+
+// Your last few shows, newest first: one row per show, its latest episode.
 async function renderContinue() {
-  const { lastWatched } = await chrome.storage.local.get('lastWatched');
-  if (!lastWatched?.url) { $('cwBlock').hidden = true; return; }
-  let host = '';
-  try { host = new URL(lastWatched.url).hostname.replace(/^www\./, ''); } catch { /* bad url */ }
-  const { name, ep } = cleanTitle(lastWatched.title, host);
-  $('cwTitle').textContent = name;
-  $('continue').title = lastWatched.title || lastWatched.url;
-  $('cwMeta').textContent = [ep && `Episode ${ep}`, host].filter(Boolean).join(' · ');
-  const { t, dur } = lastWatched;
-  $('cwTime').textContent = dur ? `${fmtTime(t)} / ${fmtTime(dur)}` : fmtTime(t);
-  $('cwFill').style.width = dur ? `${Math.min(100, (t / dur) * 100)}%` : '0%';
-  $('cwBlock').hidden = false;
-  $('continue').onclick = () => { chrome.tabs.create({ url: lastWatched.url }); window.close(); };
+  const all = await chrome.storage.local.get(null);
+  const entries = Array.isArray(all.watchHistory) ? [...all.watchHistory] : [];
+  if (all.lastWatched?.url && !entries.some((e) => e.url === all.lastWatched.url)) entries.push(all.lastWatched);
+  // older saved positions on guarded sites, so shows from before this list exist come back
+  for (const [k, v] of Object.entries(all)) {
+    if (!k.startsWith('pos:') || !v || v.t < 60) continue;
+    const url = k.slice(4);
+    if (entries.some((e) => e.url === url) || !hostMatchesList(hostOf(url), state.sites || [])) continue;
+    entries.push({ url, title: '', t: v.t, dur: 0, at: v.at || 0 });
+  }
+  const shows = new Map();
+  for (const e of entries.sort((a, b) => (b.at || 0) - (a.at || 0))) {
+    const host = hostOf(e.url);
+    if (notAShow(host) || (e.dur && e.dur < 300)) continue;
+    let { name, ep } = cleanTitle(e.title, host);
+    if (!e.title) ({ name, ep } = titleFromUrl(e.url));
+    if (!name || name === host) { const u = titleFromUrl(e.url); name = u.name || host; ep = ep || u.ep; }
+    const key = `${host}|${name.toLowerCase()}`;
+    if (!shows.has(key)) shows.set(key, { ...e, host, name, ep });
+    if (shows.size >= 3) break;
+  }
+  const list = $('cwList');
+  list.replaceChildren();
+  for (const s of shows.values()) {
+    const row = $('cwRow').content.firstElementChild.cloneNode(true);
+    row.querySelector('.cw-title').textContent = s.name;
+    row.title = s.title || s.url;
+    row.querySelector('.cw-meta').textContent = [s.ep && `Episode ${s.ep}`, s.host].filter(Boolean).join(' · ');
+    row.querySelector('.cw-time').textContent = s.dur ? `${fmtTime(s.t)} / ${fmtTime(s.dur)}` : fmtTime(s.t);
+    if (s.dur) row.querySelector('.cw-fill').style.width = `${Math.min(100, (s.t / s.dur) * 100)}%`;
+    else row.querySelector('.cw-bar').style.visibility = 'hidden';
+    row.addEventListener('click', () => { chrome.tabs.create({ url: s.url }); window.close(); });
+    list.append(row);
+  }
+  $('cwBlock').hidden = !shows.size;
 }
 
 async function renderFavs() {

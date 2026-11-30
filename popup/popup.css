@@ -271,6 +271,7 @@ header {
 
 /* Continue watching: a flat row. A quiet grey tile carries the one teal
    mark (the play glyph); show name, "Episode 4 · site", then progress. */
+.cw-list { display: flex; flex-direction: column; gap: 12px; }
 .continue {
   display: flex;
   align-items: center;

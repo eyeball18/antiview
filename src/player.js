@@ -377,6 +377,17 @@
 
   const positionKey = () => 'pos:' + (topUrl || location.href).split('#')[0].slice(0, 300);
 
+  // Big general video sites: what plays there is not an episode to continue.
+  // Same list as NOT_SHOWS in popup/popup.js.
+  const NOT_SHOWS = ['youtube.com', 'youtu.be', 'twitch.tv', 'kick.com', 'vimeo.com', 'tiktok.com',
+    'facebook.com', 'instagram.com', 'x.com', 'twitter.com', 'reddit.com', 'dailymotion.com',
+    'spotify.com', 'soundcloud.com', 'roblox.com', 'discord.com'];
+  const notAShow = (url) => {
+    let h = '';
+    try { h = new URL(url).hostname.replace(/^www\./, ''); } catch { return true; }
+    return NOT_SHOWS.some((d) => h === d || h.endsWith('.' + d));
+  };
+
   // Resolves with the top page's URL, or after a short wait with whatever we have.
   function whenTopUrl() {
     if (topUrl) return Promise.resolve();
@@ -430,9 +441,15 @@
         // "Continue watching" in the popup opens this page and the resume above
         // lands on this time.
         const title = (isTop ? document.title : topTitle) || '';
-        chrome.storage.local.set({
-          [key]: { t: v.currentTime, at: now },
-          lastWatched: { url: (topUrl || location.href).split('#')[0], title, t: v.currentTime, dur: v.duration || 0, at: now }
+        const url = (topUrl || location.href).split('#')[0];
+        chrome.storage.local.set({ [key]: { t: v.currentTime, at: now } });
+        // Only episodes go into Continue watching: not songs, clips or ads
+        // (under 5 min), and not YouTube and the like.
+        if (!(v.duration >= 300 && v.duration !== Infinity) || notAShow(url)) return;
+        const entry = { url, title, t: v.currentTime, dur: v.duration, at: now };
+        chrome.storage.local.get('watchHistory', ({ watchHistory }) => {
+          const list = (Array.isArray(watchHistory) ? watchHistory : []).filter((e) => e.url !== url);
+          chrome.storage.local.set({ lastWatched: entry, watchHistory: [entry, ...list].slice(0, 30) });
         });
       });
 
