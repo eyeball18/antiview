@@ -854,6 +854,29 @@ chrome.tabs.onCreated.addListener(async (tab) => {
   await handleNewTab(tab);
 });
 
+// A tab opened from inside an embedded frame — on most sites the play button
+// lives in a cross-origin player iframe. Our scripts only run in frames of
+// guarded sites, so a click in there leaves no gesture or activity behind and
+// the check above let the popunder live (seen on aniwatch.one, 30 Nov). Chrome
+// itself names the tab and frame that opened it, and a link from another app
+// never has a source frame, so that is proof enough the page did it.
+chrome.webNavigation.onCreatedNavigationTarget.addListener(async (d) => {
+  if (!d.sourceFrameId) return;                       // top frame: onCreated has it
+  if (!(await domainOfTab(d.sourceTabId))) return;    // not a guarded page
+  let target = '';
+  try { target = registrableDomain(new URL(d.url).hostname); } catch { /* about:blank */ }
+  // A frame opening its own site (a comments widget's sign-in) is not an ad.
+  try {
+    const frame = await chrome.webNavigation.getFrame({ tabId: d.sourceTabId, frameId: d.sourceFrameId });
+    if (target && registrableDomain(new URL(frame.url).hostname) === target) return;
+  } catch { /* frame gone */ }
+  await noteActivity(d.sourceTabId);
+  try {
+    const tab = await chrome.tabs.get(d.tabId);
+    await handleNewTab({ ...tab, openerTabId: d.sourceTabId, pendingUrl: d.url });
+  } catch { /* tab already gone */ }
+});
+
 // A popunder usually lands on a redirector, which then hops to the real payload.
 // tabs.onCreated only sees the first URL, so watch the hops too: any navigation
 // in a tab we already condemned gets closed and purged as well.
