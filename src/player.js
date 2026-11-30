@@ -43,8 +43,9 @@
 
   chrome.storage.local.get({ player: DEFAULTS }, (res) => {
     cfg = { ...DEFAULTS, ...(res.player || {}) };
-    // settings arrive after the first scan, so give autodub its chance now
+    // settings arrive after the first scan, so give these their chance now
     autoDub();
+    syncSiteToggles();
   });
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.player) {
@@ -52,11 +53,38 @@
     }
   });
 
+  // ---------------------------------------------------------------- shadow DOM
+  //
+  // Some sites (miruro) mount the player inside a web component's open shadow
+  // root, where document.querySelectorAll never looks. The roots are found
+  // once per scan and reused, since walking every element is the costly part.
+  let shadowRoots = [];
+  function refreshShadowRoots() {
+    const found = [];
+    const walk = (root) => {
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) { found.push(el.shadowRoot); walk(el.shadowRoot); }
+      }
+    };
+    try { walk(document); } catch { /* detached */ }
+    shadowRoots = found;
+  }
+  const deepAll = (sel) => {
+    const out = [...document.querySelectorAll(sel)];
+    for (const r of shadowRoots) if (r.host?.isConnected) out.push(...r.querySelectorAll(sel));
+    return out;
+  };
+  const iframeOf = (win) => {
+    let f = deepAll('iframe').find((x) => x.contentWindow === win);
+    if (!f) { refreshShadowRoots(); f = deepAll('iframe').find((x) => x.contentWindow === win); }
+    return f || null;
+  };
+
   // ---------------------------------------------------------------- video
 
   // The biggest playing video wins — sites often keep hidden decoys around.
   function findVideo() {
-    const videos = [...document.querySelectorAll('video')];
+    const videos = deepAll('video');
     if (!videos.length) return null;
     return videos
       .map((v) => {
@@ -233,7 +261,7 @@
     '[id*="skip-intro" i]', '[id*="skipintro" i]', '[class*="skip-op" i]',
     '[aria-label*="skip intro" i]', '[aria-label*="skip opening" i]'
   ].join(',');
-  const SKIP_TEXT = /^\s*skip\s*(intro|opening|op)\s*$/i;
+  const SKIP_TEXT = /^\s*skip\s*(the\s*)?(intro|opening|op|recap)\s*[»›>⏭→▶]*\s*$/i;
 
   const shown = (el) => {
     if (!el?.isConnected) return false;
@@ -290,7 +318,7 @@
     const v = findVideo();
     if (!v || v.paused) return;
     // only the player's own area: scanning every div on the page each second is waste
-    const root = v.closest('[class*="player" i], [id*="player" i]') || v.parentElement || document;
+    const root = v.closest('[class*="player" i], [id*="player" i]') || v.parentElement || v.getRootNode();
     const button = findSkipButton(root);
     if (!button || autoSkipped.has(button)) return;
     autoSkipped.add(button);
@@ -410,10 +438,12 @@
   }
 
   function scanVideos() {
-    const videos = document.querySelectorAll('video');
+    refreshShadowRoots();
+    const videos = deepAll('video');
     if (videos.length) announceVideo();
     videos.forEach(wireVideo);
     autoDub();
+    syncSiteToggles();
   }
 
   // ---------------------------------------------------------------- key handling
@@ -448,10 +478,10 @@
 
   // Only take keys when there is a player to act on. Without this, space and the
   // arrows stopped scrolling on every page of a guarded site, player or not.
-  const hasPlayer = () => !!childVideoFrame || !!document.querySelector('video');
+  const hasPlayer = () => !!childVideoFrame || deepAll('video').length > 0;
 
   function broadcast(cmd, arg) {
-    for (const frame of document.querySelectorAll('iframe')) {
+    for (const frame of deepAll('iframe')) {
       try {
         frame.contentWindow?.postMessage({ __antiviewCmd: cmd, arg }, '*');
       } catch { /* cross-origin, postMessage still works via the try */ }
@@ -494,7 +524,7 @@
 
     // Fullscreen needs the key press in the frame that asks. A forwarded key has
     // none, so from up here fullscreen the iframe element itself instead.
-    if (cmd === 'fullscreen' && !document.querySelector('video') && childVideoFrame) {
+    if (cmd === 'fullscreen' && !deepAll('video').length && childVideoFrame) {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else childVideoFrame.requestFullscreen?.().catch(() => {});
       return;
@@ -511,7 +541,7 @@
     if (!data) return;
 
     if (data.__antiviewHasVideo) {
-      const frame = [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+      const frame = iframeOf(e.source);
       if (!frame) return;
       childVideoFrame = frame;
       if (isTop) {
@@ -534,7 +564,7 @@
   });
 
   function broadcastTopUrl() {
-    for (const frame of document.querySelectorAll('iframe')) {
+    for (const frame of deepAll('iframe')) {
       try { frame.contentWindow?.postMessage({ __antiviewTopUrl: topUrl, title: topTitle }, '*'); } catch { /* gone */ }
     }
   }
@@ -569,20 +599,60 @@
            el.getAttribute('aria-selected') === 'true';
   };
 
-  // Smallest visible element whose own text is exactly a dub label.
-  function findDubControl() {
-    const tagged = [...document.querySelectorAll(
-      '[data-type="dub"], [data-value="dub"], [data-audio="dub"], [data-lang="dub"]'
-    )].filter(visible);
-    if (tagged.length) return tagged[0];
+  const ownText = (el) => (el.textContent || '').trim().replace(/\s+/g, ' ');
 
+  // A page "has a player" when it shows a video, a big iframe, or a big player
+  // box (aniwave shows only a poster until play). Dub and toggle clicks only
+  // happen there, so a Sub/Dub filter on a browse page is left alone.
+  const big = (min) => (el) => el.offsetWidth >= min && el.offsetHeight >= min * 0.56;
+  const pageHasPlayer = () => !!childVideoFrame || deepAll('video').length > 0 ||
+    deepAll('iframe').some(big(320)) ||
+    [...document.querySelectorAll('#player, [id*="player" i], [class*="player" i]')].some(big(480));
+
+  // Server items are the clickable entries inside a server row.
+  const SERVER_ITEM = 'li, a, button, [role="button"], .server-item, [data-id], [data-link-id], [data-sv-id]';
+
+  // Returns { control } to click, { done: true } when dub is already on, or null.
+  function findDubControl() {
+    // 1. A dub server row: aniwave-style div[data-type=dub] > ul > li, or
+    //    hianime-style .servers-dub, or items that are themselves tagged dub.
+    const rows = deepAll(
+      '[data-type="dub"], [data-value="dub"], [data-audio="dub"], [data-lang="dub"], .servers-dub, [class*="servers-dub" i], [class*="server-dub" i]'
+    ).filter(visible);
+    // aniwatch marks the chosen server on an inner .btn, not on the item itself
+    const on = (el) => isActive(el) || !!el.querySelector('.active, .selected, [aria-selected="true"]');
+    for (const row of rows) {
+      const items = [...row.querySelectorAll(SERVER_ITEM)].filter(visible);
+      const pool = items.length ? items : [row];
+      if (pool.some(on)) return { done: true };
+      return { control: pool[0].querySelector('a, button, .btn') || pool[0] };
+    }
+
+    // 2. A Sub/Dub dropdown: a native <select>, or an ARIA combobox (miruro).
+    for (const sel of deepAll('select')) {
+      const opt = [...sel.options].find((o) => /^dub(bed)?$/i.test(o.textContent.trim()) || /^dub$/i.test(o.value));
+      if (!opt || !visible(sel)) continue;
+      if (opt.selected) return { done: true };
+      return { select: sel, option: opt };
+    }
+    for (const box of deepAll('[role="combobox"]')) {
+      const label = (box.getAttribute('aria-label') || '') + ' ' + ownText(box);
+      if (!visible(box) || !/\b(language|audio|sub|dub)\b/i.test(label)) continue;
+      if (/^dub/i.test(ownText(box))) return { done: true };
+      if (/^sub/i.test(ownText(box))) return { combobox: box };
+    }
+
+    // 3. A plain control whose whole text is a dub label.
     const labels = ['dub', 'dubbed', 'english dub', 'eng dub'];
-    const hits = [...document.querySelectorAll('a, button, li, div, span')].filter((el) => {
+    const hits = deepAll('a, button, li, div, span').filter((el) => {
       if (el.childElementCount > 1 || !visible(el)) return false;
-      return labels.includes(el.textContent.trim().toLowerCase());
+      return labels.includes(ownText(el).toLowerCase());
     });
     // most specific (fewest descendants) wins
-    return hits.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+    const hit = hits.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+    if (!hit) return null;
+    if (isActive(hit) || isActive(hit.parentElement || hit)) return { done: true };
+    return { control: hit };
   }
 
   function autoDub() {
@@ -592,35 +662,187 @@
     try {
       if (sessionStorage.getItem(key)) return;     // already tried on this episode
     } catch { /* storage blocked */ }
+    if (!pageHasPlayer()) return;
 
-    const control = findDubControl();
-    if (!control) return;
-
-    // already on dub? leave it alone
-    if (isActive(control) || isActive(control.parentElement || control)) return;
-
+    const found = findDubControl();
+    if (!found) return;
     try { sessionStorage.setItem(key, '1'); } catch { /* ignore */ }
-    control.click();
-    toast('switched to dub');
+    if (found.done) return;                        // already on dub
+
+    if (found.select) {
+      found.select.value = found.option.value;
+      found.select.dispatchEvent(new Event('input', { bubbles: true }));
+      found.select.dispatchEvent(new Event('change', { bubbles: true }));
+      toast('switched to dub');
+    } else if (found.combobox) {
+      // open it, pick Dub if the list has it, otherwise close it again
+      found.combobox.click();
+      setTimeout(() => {
+        const opt = deepAll('[role="option"]').find((o) => /^dub(bed)?$/i.test(ownText(o)));
+        if (opt && opt.getAttribute('aria-selected') !== 'true') {
+          opt.click();
+          toast('switched to dub');
+        } else {
+          found.combobox.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        }
+      }, 350);
+    } else {
+      found.control.click();
+      toast('switched to dub');
+    }
   }
 
-  // Explicit "next" control, else the item after the active one in an episode list.
-  function findNextControl() {
-    const direct = [...document.querySelectorAll(
-      'a[rel="next"], [class*="next"], [id*="next"], [title*="ext episode"]'
-    )].filter((el) => visible(el) && !isActive(el));
-    if (direct.length) return direct[0];
+  // ---------------------------------------------------------------- site toggles
+  //
+  // Most sites already know where their intros are (aniwave, miruro, hianime
+  // keep skip times per episode) and have their own Auto Skip / Auto Next /
+  // Autoplay switches. Those beat anything guessed from the outside, so when a
+  // setting here is on, the site's own switch is turned on too. Only ever on,
+  // never off, and only when its state can be read for sure.
+  const SITE_TOGGLES = [
+    { pref: 'autoSkip', re: /^auto[\s-]?skip( intro| op| opening)?$/i },
+    { pref: 'autoNext', re: /^auto[\s-]?next( episode| ep)?$/i },
+    { pref: 'autoNext', re: /^auto[\s-]?play$/i }
+  ];
 
-    const active = [...document.querySelectorAll(
-      '.active, .selected, [aria-selected="true"], .current'
-    )].filter(visible).find((el) => el.closest('ul, ol, [class*="episode"], [class*="list"]'));
+  // true / false when the switch says so, null when it can't be told.
+  function toggleState(el) {
+    for (const n of ['aria-pressed', 'aria-checked']) {
+      if (el.getAttribute(n) === 'true') return true;
+    }
+    const box = el.querySelector('input[type="checkbox"]') ||
+      (el.tagName === 'LABEL' && el.control?.type === 'checkbox' ? el.control : null);
+    if (box) return box.checked;
+    const icon = el.querySelector('i, svg');
+    const ic = String(icon?.className?.baseVal ?? icon?.className ?? '');
+    if (/\bfa-(check|check-square|square-check|toggle-on)\b/.test(ic)) return true;
+    if (/\bfa-(square|toggle-off)\b/.test(ic)) return false;
+    for (const n of ['aria-pressed', 'aria-checked']) {
+      if (el.getAttribute(n) === 'false') return false;
+    }
+    const cls = String(el.className || '');
+    if (/\b(active|checked|enabled|is-on)\b/i.test(cls)) return true;
+    return null;
+  }
+
+  function findSiteToggles() {
+    const out = [];
+    for (const el of deepAll('button, [role="button"], [role="switch"], [role="checkbox"], label, .ctrl, [class*="toggle" i]')) {
+      if (el.childElementCount > 4) continue;
+      const text = ownText(el);
+      if (!text || text.length > 24) continue;
+      const t = SITE_TOGGLES.find((x) => x.re.test(text));
+      if (t && visible(el)) out.push({ el, pref: t.pref, text });
+    }
+    return out;
+  }
+
+  let toggleFails = {};
+  chrome.storage.local.get('siteToggleFails', (res) => { toggleFails = res.siteToggleFails || {}; });
+  const toggledHere = new Set();
+  let toggledPath = '';
+
+  function syncSiteToggles() {
+    if (!isTop || !(cfg.autoSkip || cfg.autoNext)) return;
+    if (toggledPath !== location.pathname) { toggledPath = location.pathname; toggledHere.clear(); }
+    if (!pageHasPlayer()) return;
+
+    for (const { el, pref, text } of findSiteToggles()) {
+      if (!cfg[pref]) continue;
+      const id = location.hostname + '|' + text.toLowerCase();
+      if (toggledHere.has(id) || toggleFails[id]) continue;
+      if (toggleState(el) !== false) continue;          // on already, or can't tell
+      toggledHere.add(id);
+      el.click();
+      // Check it took. If the state reads the same afterwards, the switch can't
+      // be read on this site: stop touching it rather than flip it every visit.
+      setTimeout(() => {
+        const now = findSiteToggles().find((x) => x.text === text);
+        if (now && toggleState(now.el) === true) toast(`turned on the site's ${text}`);
+        else {
+          toggleFails[id] = 1;
+          chrome.storage.local.set({ siteToggleFails: toggleFails });
+        }
+      }, 700);
+    }
+  }
+
+  // The site moves on by itself when its own Auto Next is on, so ours stays out.
+  const siteHandlesNext = () =>
+    findSiteToggles().some((x) => /next/i.test(x.text) && toggleState(x.el) === true);
+
+  // ---------------------------------------------------------------- next episode
+
+  // The episode number in the URL, and how to build the next one's URL.
+  function episodeFromUrl() {
+    const u = new URL(location.href);
+    const m = u.pathname.match(/([/-](?:ep|episode)[-_]?)(\d+)(?=\/?$|[-/?#])/i);
+    if (m) {
+      const n = Number(m[2]);
+      return { n, matches: (href) => {
+        try {
+          const a = new URL(href, location.href);
+          return a.pathname === u.pathname.replace(m[0], m[1] + (n + 1)) || a.pathname === u.pathname.replace(m[0], m[1] + (n + 1)) + '/';
+        } catch { return false; }
+      } };
+    }
+    for (const name of ['ep', 'episode', 'e']) {
+      const v = u.searchParams.get(name);
+      if (v && /^\d{1,4}$/.test(v)) {
+        const n = Number(v);
+        return { n, matches: (href) => {
+          try {
+            const a = new URL(href, location.href);
+            return a.pathname === u.pathname && a.searchParams.get(name) === String(n + 1);
+          } catch { return false; }
+        } };
+      }
+    }
+    return null;
+  }
+
+  const clickable = (el) =>
+    el.matches('a, button') ? el : (el.querySelector('a, button') || el);
+  const NOT_NEXT = /auto|swiper|slick|carousel|owl|splide|slide|page|month|week|day|trending|schedule/i;
+
+  // Most certain first: a link to episode N+1, a control named "Episode N+1",
+  // a control named "Next", then the item after the active one in a list.
+  function findNextControl() {
+    const ep = episodeFromUrl();
+    if (ep) {
+      const link = deepAll('a[href]').find((a) => ep.matches(a.getAttribute('href')));
+      if (link) return link;
+      // "EP 9Episode 9" (miruro) has no word break between its parts
+      const want = new RegExp(`(?:^|[^a-z])(ep|episode)\\s*0*${ep.n + 1}(?!\\d)`, 'i');
+      const named = deepAll('a, button, [role="button"]').find((el) => {
+        const t = ownText(el);
+        return t.length < 40 && want.test(t) && visible(el);
+      });
+      if (named) return named;
+    }
+
+    const byText = deepAll('a, button, [role="button"], .ctrl, .btn').filter((el) => {
+      if (!visible(el) || isActive(el) || NOT_NEXT.test(String(el.className))) return false;
+      return /^(next|next episode|next ep)\s*[»›>⏭→▶]*$/i.test(ownText(el));
+    });
+    if (byText.length) return clickable(byText[0]);
+
+    const direct = deepAll('a[rel="next"], [title*="next episode" i], [aria-label*="next episode" i]').filter(visible);
+    if (direct.length) return clickable(direct[0]);
+
+    // Last resort, an episode list: the item after the active one, only when both
+    // read like episodes, so a toolbar's neighbouring button is never taken.
+    const looksEp = (el) => /^\d{1,4}$|(?:^|[^a-z])(ep|episode)\s*\d/i.test(ownText(el));
+    const active = deepAll('.active, .selected, [aria-selected="true"], [aria-current="true"], [aria-current="page"], .current')
+      .filter(visible).find((el) => looksEp(el) && el.closest('ul, ol, [class*="episode" i], [class*="ep-" i]'));
     if (!active) return null;
 
     const item = active.closest('li') || active;
     let sib = item.nextElementSibling;
     while (sib && !visible(sib)) sib = sib.nextElementSibling;
     if (!sib) return null;
-    return sib.matches('a, button') ? sib : sib.querySelector('a, button');
+    const target = sib.matches('a, button') ? sib : sib.querySelector('a, button');
+    return target && looksEp(target) ? target : null;
   }
 
   let countdown = null;
@@ -634,6 +856,7 @@
 
   function startAutoNext() {
     if (!cfg.autoNext || !isTop || countdown) return;
+    if (siteHandlesNext()) return;                  // the site's own Auto Next goes
 
     const next = findNextControl();
     if (!next) return;                              // nothing certain enough to click
