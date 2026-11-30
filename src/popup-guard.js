@@ -30,6 +30,16 @@
     } catch { /* ignore */ }
   };
 
+  // "Tabunder": the ad script opens a copy of this same site in a new tab with
+  // the ad's address in the query (aniwaves: ?step1=…&step2=…), and that copy
+  // then points window.opener — your original tab — at the ad. A guarded page
+  // never needs its opener, so cut it before any site script runs.
+  if (window === window.top && window.opener) {
+    try { Object.defineProperty(window, 'opener', { value: null, configurable: false }); }
+    catch { try { window.opener = null; } catch { /* locked */ } }
+    report('popup', 'opener cut');
+  }
+
   // The user deliberately asking for a new tab — ctrl/cmd-click, middle-click, or
   // right-click (which precedes "Open link in new tab"). The URL is handed to the
   // service worker so the tab backstop lets that exact navigation through.
@@ -384,6 +394,19 @@
   };
 
   // ---------------------------------------------------------------- 5. forms
+
+  // form.submit() from script fires no submit event, so the listener below
+  // never sees it — ad scripts build a hidden <form target="_blank"> and call
+  // it precisely for that reason.
+  const nativeSubmit = HTMLFormElement.prototype.submit;
+  HTMLFormElement.prototype.submit = function () {
+    const t = this.getAttribute('target') || '';
+    if (t && t !== '_self' && t !== '_top' && t !== '_parent' && !(sameSite(this.action || location.href) && gestureAlive())) {
+      report('popup', this.action);
+      return;
+    }
+    return nativeSubmit.call(this);
+  };
 
   window.addEventListener('submit', (e) => {
     const form = e.target;

@@ -703,7 +703,18 @@ async function handleNewTab(tab) {
   let targetDomain = '';
   try { targetDomain = registrableDomain(new URL(target).hostname); } catch { /* about:blank */ }
 
-  const sameSite = targetDomain && targetDomain === openerDomain;
+  // A same-site tab whose query carries another site's address is a tabunder
+  // relay (the copy that hijacks your original tab), not an episode you opened.
+  const relay = (() => {
+    try {
+      for (const v of new URL(target).searchParams.values()) {
+        const h = /^https?:\/\//i.test(v) ? new URL(v).hostname : '';
+        if (h && registrableDomain(h) !== openerDomain) return true;
+      }
+    } catch { /* not a URL */ }
+    return false;
+  })();
+  const sameSite = targetDomain && targetDomain === openerDomain && !relay;
   const allowed = allowDomains.includes(targetDomain);
 
   // Same-site and allowed tabs are left alone, so don't make them wait either.
