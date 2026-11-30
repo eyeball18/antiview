@@ -6,8 +6,11 @@
  */
 
 (() => {
-  if (window.__antiviewCleaner) return;
-  window.__antiviewCleaner = true;
+  // After an extension restart the old copy is cut off (chrome.* stops
+  // working), so a fresh copy may take over; a live one keeps the page.
+  const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
+  if (typeof window.__antiviewCleaner === 'function' ? window.__antiviewCleaner() : window.__antiviewCleaner) return;
+  window.__antiviewCleaner = alive;
 
   // ---------------------------------------------------------------- reporting
 

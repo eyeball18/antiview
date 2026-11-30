@@ -110,8 +110,11 @@ in you were, one click to open it, and the player resumes at that time. Press
   site again · close tab**, or press **Alt+Shift+B**. No list, no pasting links.
 - **Pause here for 5 minutes:** for a login or download that needs a popup.
   Guarding comes back on its own.
-- Updates install themselves when the browser starts (after `update.cmd` has
-  been run once).
+- Updates install themselves: every 15 minutes Antiview checks GitHub and the
+  helper (set up once by `update.cmd`) copies the new files in. Antiview also
+  watches its own folder and restarts within a minute when `manifest.json`
+  there has a newer version, then puts its scripts back into open tabs, so
+  no trip to `chrome://extensions` and no page refresh.
 - Besides its own rules, Antiview blocks the ~3,500 ad and tracker hosts in
   Peter Lowe's list (`rules/hosts-pgl.txt`), the list uBlock Origin enables by
   default.

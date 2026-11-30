@@ -11,8 +11,11 @@
  */
 
 (() => {
-  if (window.__antiviewPlayer) return;
-  window.__antiviewPlayer = true;
+  // After an extension restart the old copy is cut off (chrome.* stops
+  // working), so a fresh copy may take over; a live one keeps the page.
+  const alive = () => { try { return !!chrome.runtime?.id; } catch { return false; } };
+  if (typeof window.__antiviewPlayer === 'function' ? window.__antiviewPlayer() : window.__antiviewPlayer) return;
+  window.__antiviewPlayer = alive;
 
   const DEFAULTS = {
     hotkeys: true,
@@ -314,7 +317,7 @@
   // node, so a mutation observer would miss it. Polling only while playing.
   const autoSkipped = new WeakSet();
   setInterval(() => {
-    if (!cfg.autoSkip) return;
+    if (!alive() || !cfg.autoSkip) return;
     const v = findVideo();
     if (!v || v.paused) return;
     // only the player's own area: scanning every div on the page each second is waste
@@ -438,6 +441,7 @@
   }
 
   function scanVideos() {
+    if (!alive()) return;
     refreshShadowRoots();
     const videos = deepAll('video');
     if (videos.length) announceVideo();
@@ -489,7 +493,7 @@
   }
 
   window.addEventListener('keydown', (e) => {
-    if (!cfg.hotkeys) return;
+    if (!alive() || !cfg.hotkeys) return;   // a cut-off old copy steps aside
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (isTyping(e.target)) return;
 
@@ -571,7 +575,7 @@
 
   window.addEventListener('message', (e) => {
     const data = e.data;
-    if (!data || typeof data.__antiviewCmd !== 'string') return;
+    if (!alive() || !data || typeof data.__antiviewCmd !== 'string') return;
     const cmd = data.__antiviewCmd;
 
     if (cmd === 'cinema') {

@@ -259,6 +259,7 @@ chrome.runtime.onInstalled.addListener(async () => {
   await chrome.storage.local.set({ ...defaults, ...current });
   await syncContentScripts();
   await syncAllowRules();
+  reinjectOpenTabs();
 });
 
 chrome.runtime.onStartup.addListener(() => {
@@ -995,19 +996,16 @@ async function checkForUpdate() {
   } catch { /* offline — try again next time */ }
 }
 
-// Every hour: look for a new version and, if one is waiting, install it — but
-// only while no tab is playing sound, since the restart would drop the
-// player helpers (hotkeys, resume) on pages that are open. Not playing: it
-// installs the moment you pause or stop, no click needed.
+// Every 15 minutes: look on GitHub for a new version and, if one is waiting,
+// let the helper download it into this folder. The folder watch below then
+// restarts the extension, and the restart puts the helpers back into open tabs.
 chrome.alarms?.onAlarm.addListener(async (a) => {
   if (a.name !== UPDATE_ALARM) return;
   await checkForUpdate();
   const { updateReady } = await chrome.storage.local.get('updateReady');
-  if (!updateReady) return;
-  const playing = await chrome.tabs.query({ audible: true });
-  if (!playing.length) installUpdate();
+  if (updateReady) installUpdate();
 });
-chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 60 });
+chrome.alarms?.create(UPDATE_ALARM, { delayInMinutes: 1, periodInMinutes: 15 });
 
 function installUpdate() {
   try {
@@ -1016,6 +1014,44 @@ function installUpdate() {
       setTimeout(() => chrome.runtime.reload(), 300);
     });
   } catch { /* helper not installed */ }
+}
+
+// Folder watch. Antiview is loaded unpacked, so its files are read from disk:
+// when manifest.json on disk carries a newer version than the one running
+// (an update was copied in, by the helper or by hand), restart onto it. No
+// trip to chrome://extensions.
+const LOCAL_ALARM = 'antiview-local-check';
+async function checkLocalFiles() {
+  try {
+    const res = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' });
+    const { version } = await res.json();
+    if (isNewer(version, chrome.runtime.getManifest().version)) chrome.runtime.reload();
+  } catch { /* mid-copy: the next check reads it whole */ }
+}
+chrome.alarms?.onAlarm.addListener((a) => { if (a.name === LOCAL_ALARM) checkLocalFiles(); });
+chrome.alarms?.create(LOCAL_ALARM, { delayInMinutes: 1, periodInMinutes: 1 });
+
+// After a restart the scripts in already-open tabs are cut off from the
+// extension: the popup guard keeps working, but its reports, the hide list
+// and the player helpers go quiet until the page is reloaded. Put fresh
+// copies in. Each script checks whether the copy before it is still alive.
+async function reinjectOpenTabs() {
+  let tabs = [];
+  try { tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }); } catch { return; }
+  for (const tab of tabs) {
+    if (!(await domainOfTab(tab.id))) continue;
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id, allFrames: true },
+        files: ['src/popup-guard.js'],
+        world: 'MAIN'
+      });
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id, allFrames: true },
+        files: ['src/cleaner.js', 'src/player.js']
+      });
+    } catch { /* discarded tab, or a page we may not touch */ }
+  }
 }
 
 chrome.tabs.onActivated.addListener(({ tabId }) => refreshBadge(tabId));
