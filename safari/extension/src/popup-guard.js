@@ -372,8 +372,22 @@
   // ---------------------------------------------------------------- 7. beforeunload
 
   const nativeAdd = EventTarget.prototype.addEventListener;
+  let unloadPolicy;
+  const unloadForbidden = () => {
+    if (unloadPolicy === undefined) {
+      try {
+        const pol = document.permissionsPolicy || document.featurePolicy;
+        unloadPolicy = !!pol && pol.allowsFeature('unload') === false;
+      } catch { unloadPolicy = false; }
+    }
+    return unloadPolicy;
+  };
   EventTarget.prototype.addEventListener = function (type, listener, options) {
     if (type === 'beforeunload' && (this === window || this === document)) return;
+    // Pages that forbid 'unload' in their permissions policy still try to add one;
+    // Chrome then blames this wrapper (the frame on the stack) for the violation.
+    // The listener could never run there, so dropping it changes nothing.
+    if (type === 'unload' && this === window && unloadForbidden()) return;
     return nativeAdd.call(this, type, listener, options);
   };
   try {

@@ -3,15 +3,24 @@
 A Chrome extension (Manifest V3) that blocks ads and **completely stops new-tab
 popups/popunders** on free anime streaming sites.
 
-## Install
+## Install (Windows, Chrome or Edge)
 
-1. Open `chrome://extensions`
-2. Turn on **Developer mode** (top right)
-3. Click **Load unpacked**
-4. Select the unzipped `Antiview` folder (the one with `manifest.json` in it)
+1. Download **[Antiview-Setup.cmd](https://github.com/iooioioioi/antiview/releases/latest/download/Antiview-Setup.cmd)**
+   and double-click it. (If Windows asks, click **More info → Run anyway**.)
+   It puts Antiview in `Documents\Antiview`, sets up automatic updates and
+   opens a browser window.
+2. In that window press **Ctrl+V** and **Enter** (the extensions page address is
+   already copied).
+3. Turn on **Developer mode** (top right; in Edge on the left).
+4. Click **Load unpacked**, open **Documents**, click **Antiview**, **Select Folder**.
 
-Pin the purple icon to the toolbar. The badge shows how many things were blocked
-on the current site.
+Pin the icon from the puzzle-piece menu. The badge shows how many things were
+blocked on the current site. Chrome only allows a true one-click install for
+extensions in the Chrome Web Store; steps 2 to 4 are the part it won't let a
+script do.
+
+Without the setup file: download the repo zip, unzip it, and do steps 2 to 4
+with that folder. Then double-click `update.cmd` once to turn on updates.
 
 ## Updating
 

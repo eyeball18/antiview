@@ -5,8 +5,9 @@
 # Update button do all of this with one click. That part is per-user, needs no
 # admin rights, and only ever runs this same script.
 #
-#   -Json   print one JSON line instead of text (used by the helper)
-param([switch]$Json)
+#   -Json           print one JSON line instead of text (used by the helper)
+#   -RegisterOnly   only set up the helper (used by Antiview-Setup.cmd)
+param([switch]$Json, [switch]$RegisterOnly)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # also makes the download ~10x faster
@@ -42,6 +43,8 @@ function Register-Helper {
     Set-ItemProperty $key -Name '(default)' -Value $manifest
   }
 }
+
+if ($RegisterOnly) { Register-Helper; return }
 
 $result = @{ ok = $false }
 $tmp = Join-Path $env:TEMP ('antiview-update-' + [guid]::NewGuid())
