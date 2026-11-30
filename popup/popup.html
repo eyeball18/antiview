@@ -76,22 +76,31 @@
     </section>
 
     <!-- watch: continue + saved sites ---------------------------------------- -->
-    <section class="card watch">
-      <button id="continue" class="continue" hidden>
-        <span class="play" aria-hidden="true">▶</span>
-        <span class="cw-text">
-          <em>Continue watching</em>
-          <strong id="cwTitle">—</strong>
-          <span class="cw-bar"><span id="cwFill"></span></span>
-        </span>
-        <span class="cw-time" id="cwTime"></span>
-      </button>
+    <div id="cwBlock" hidden>
+      <div class="label">Continue watching</div>
+      <section class="card">
+        <button id="continue" class="continue">
+          <span class="play" aria-hidden="true"></span>
+          <span class="cw-text">
+            <strong id="cwTitle">—</strong>
+            <span class="cw-meta" id="cwMeta"></span>
+            <span class="cw-prog">
+              <span class="cw-bar"><span id="cwFill"></span></span>
+              <span class="cw-time" id="cwTime"></span>
+            </span>
+          </span>
+        </button>
+      </section>
+    </div>
+
+    <div class="label" id="sitesLabel">Your sites</div>
+    <section class="card watch" id="sitesBlock">
       <div class="favs">
         <div class="fav-list" id="favList"></div>
-        <button id="favAdd" class="fav-add" title="Save this site for one-click access">★ Save site</button>
+        <button id="favAdd" class="fav-add" title="Save this site for one-click access">+ Save this site</button>
       </div>
       <div class="suggest" id="suggest" hidden>
-        <span class="suggest-label">Works well with Antiview</span>
+        <span class="suggest-label">Try</span>
         <div class="suggest-list" id="suggestList"></div>
       </div>
     </section>

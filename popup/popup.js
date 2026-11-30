@@ -618,25 +618,47 @@ const fmtTime = (s) => {
 
 // Opens the last episode you watched; the player's own resume then seeks to
 // the saved time, so this needs nothing but the page URL.
-async function renderContinue() {
-  const { lastWatched } = await chrome.storage.local.get('lastWatched');
-  const btn = $('continue');
-  if (!lastWatched?.url) { btn.hidden = true; return; }
-  let host = '';
-  try { host = new URL(lastWatched.url).hostname.replace(/^www\./, ''); } catch { /* bad url */ }
-  // "Watch Frieren Episode 4 English Sub - HiAnime" -> "Frieren Episode 4"
-  const title = (lastWatched.title || '')
-    .replace(/\s*[-|–]\s*[^-|–]*$/, '')
+// Page title -> show name and episode.
+//   "Watch Frieren Episode 4 English Sub - HiAnime"      -> Frieren, 4
+//   "Aniwave - Black Clover Season 2 — Episode 2: The…"  -> Black Clover Season 2, 2
+export function cleanTitle(raw, host) {
+  const brand = (host.split('.')[0] || '').toLowerCase();
+  const letters = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  // drop the site's own name from the " - " / " | " / " — " parts
+  const parts = (raw || '').split(/\s+[-|–—]\s+/).filter((p) => {
+    const l = letters(p);
+    const isBrand = brand && ((l.length >= 4 && brand.startsWith(l)) || (l.startsWith(brand) && l.length <= brand.length + 4));
+    return l.length > 2 && !isBrand;
+  });
+  let text = parts.join(' - ')
     .replace(/^watch\s+/i, '')
     .replace(/\s+(english\s+)?(sub(bed)?|dub(bed)?)(\s+online)?(\s+free)?$/i, '')
     .replace(/\s+online(\s+free)?$/i, '')
-    .trim() || host;
-  $('cwTitle').textContent = title;
-  $('cwTitle').title = lastWatched.title || lastWatched.url;
-  $('cwTime').textContent = fmtTime(lastWatched.t);
-  $('cwFill').style.width = lastWatched.dur ? `${Math.min(100, (lastWatched.t / lastWatched.dur) * 100)}%` : '0%';
-  btn.hidden = false;
-  btn.onclick = () => { chrome.tabs.create({ url: lastWatched.url }); window.close(); };
+    .trim();
+  let ep = '';
+  const m = text.match(/\b(?:episode|ep\.?)\s*(\d+(?:\.\d+)?)\b/i);
+  if (m) {
+    ep = m[1];
+    const before = text.slice(0, m.index).replace(/[\s\-–—:|,]+$/, '').trim();
+    if (before) text = before;
+  }
+  return { name: text || host, ep };
+}
+
+async function renderContinue() {
+  const { lastWatched } = await chrome.storage.local.get('lastWatched');
+  if (!lastWatched?.url) { $('cwBlock').hidden = true; return; }
+  let host = '';
+  try { host = new URL(lastWatched.url).hostname.replace(/^www\./, ''); } catch { /* bad url */ }
+  const { name, ep } = cleanTitle(lastWatched.title, host);
+  $('cwTitle').textContent = name;
+  $('continue').title = lastWatched.title || lastWatched.url;
+  $('cwMeta').textContent = [ep && `Episode ${ep}`, host].filter(Boolean).join(' · ');
+  const { t, dur } = lastWatched;
+  $('cwTime').textContent = dur ? `${fmtTime(t)} / ${fmtTime(dur)}` : fmtTime(t);
+  $('cwFill').style.width = dur ? `${Math.min(100, (t / dur) * 100)}%` : '0%';
+  $('cwBlock').hidden = false;
+  $('continue').onclick = () => { chrome.tabs.create({ url: lastWatched.url }); window.close(); };
 }
 
 async function renderFavs() {
@@ -681,25 +703,21 @@ function renderSuggest(favSites) {
   const list = $('suggestList');
   list.innerHTML = '';
   for (const host of SUGGESTED.filter((h) => !have(h))) {
-    const chip = document.createElement('span');
-    chip.className = 'fav';
     const go = document.createElement('button');
-    go.className = 'fav-go';
-    const url = `https://${host}/`;
-    const img = document.createElement('img');
-    img.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
-    img.alt = '';
-    go.append(img, document.createTextNode(host));
+    go.className = 'suggest-go';
+    go.textContent = host;
     go.title = `Guard and open ${host}`;
     go.addEventListener('click', async () => {
       if (!hostMatchesList(host, state.sites)) await save({ sites: [...state.sites, host] });
-      chrome.tabs.create({ url });
+      chrome.tabs.create({ url: `https://${host}/` });
       window.close();
     });
-    chip.append(go);
-    list.append(chip);
+    list.append(go);
   }
   $('suggest').hidden = !list.childElementCount;
+  // nothing saved, nothing to save, nothing to try: no empty "Your sites"
+  const empty = !favSites.length && $('favAdd').hidden && $('suggest').hidden;
+  $('sitesLabel').hidden = $('sitesBlock').hidden = empty;
 }
 
 $('favAdd').addEventListener('click', async () => {

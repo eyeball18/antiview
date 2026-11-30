@@ -267,8 +267,10 @@ header {
 
 /* ------------------------------------------------------------- watch */
 
-.watch { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.watch { display: flex; flex-direction: column; gap: 10px; }
 
+/* Continue watching: a flat row. A quiet grey tile carries the one teal
+   mark (the play glyph); show name, "Episode 4 · site", then progress. */
 .continue {
   display: flex;
   align-items: center;
@@ -284,13 +286,11 @@ header {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
-  background: var(--grad);
-  color: #fff;
-  font-size: 0;
-  transition: transform .15s var(--ease);
+  background: var(--fill-2);
+  transition: background-color .15s var(--ease);
 }
 /* centred rounded play glyph, same shape as the icon */
 .continue .play::before {
@@ -298,24 +298,23 @@ header {
   width: 12px;
   height: 14px;
   margin-left: 2px;
-  background: #fff;
+  background: var(--accent);
   clip-path: path('M1.6 0.4 Q0 -0.5 0 1.4 V12.6 Q0 14.5 1.6 13.6 L11.2 8.2 Q12.6 7 11.2 5.8 Z');
 }
-.continue:hover .play { transform: scale(1.05); }
-.continue:hover strong { color: var(--accent); }
+.continue:hover .play { background: var(--accent-soft); }
 
-.cw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.cw-text em { font-style: normal; font-size: 11px; color: var(--text-2); }
+.cw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cw-text strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color .15s var(--ease);
 }
-.cw-bar { height: 2px; margin-top: 5px; border-radius: 1px; background: var(--fill-2); overflow: hidden; }
-.cw-bar span { display: block; height: 100%; background: var(--grad); }
+.cw-meta { margin-top: 1px; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-prog { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.cw-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--fill-2); overflow: hidden; }
+.cw-bar span { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
 .cw-time { flex: none; font-size: 11px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 .favs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -324,34 +323,34 @@ header {
 .fav {
   display: inline-flex;
   align-items: center;
-  height: 26px;
+  height: 28px;
   border-radius: 999px;
   background: var(--fill);
   transition: background-color .15s var(--ease);
 }
 .fav:hover { background: var(--fill-2); }
 .fav-go, .fav-rm, .fav-add {
-  height: 26px;
+  height: 28px;
   border: 0;
   background: none;
   font-size: 12px;
   cursor: pointer;
 }
 .fav-go { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px 0 8px; }
-.fav-go img { width: 14px; height: 14px; border-radius: 3px; }
-.fav-rm { padding: 0 8px 0 4px; color: var(--text-3); }
+.fav-go img { width: 14px; height: 14px; border-radius: 4px; }
+.fav-rm { padding: 0 10px 0 4px; color: var(--text-3); }
 .fav-rm:hover { color: var(--red); }
-.fav-add { padding: 0 8px; border-radius: 999px; color: var(--text-2); }
-.fav-add:hover { color: var(--accent); background: var(--accent-soft); }
+/* the add chip is an outline: an empty slot, not one of your sites */
+.fav-add { padding: 0 10px; border-radius: 999px; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
+.fav-add:hover { color: var(--accent); background: var(--accent-soft); box-shadow: none; }
 
-/* tested sites you haven't saved: outlined, quieter than your own chips */
-.suggest { display: flex; flex-direction: column; gap: 6px; }
-.suggest-label { font-size: 11px; color: var(--text-3); }
-.suggest-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.suggest-list .fav { background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.suggest-list .fav:hover { background: var(--fill); }
-.suggest-list .fav-go { padding: 0 10px 0 8px; color: var(--text-2); }
-.suggest-list .fav:hover .fav-go { color: var(--text); }
+/* tested sites you haven't saved: one quiet line of links */
+.suggest { font-size: 12px; line-height: 1.7; color: var(--text-3); }
+.suggest-label { display: block; }
+.suggest-list { display: flex; flex-wrap: wrap; }
+.suggest-go { padding: 0; border: 0; background: none; font-size: 12px; color: var(--text-2); cursor: pointer; }
+.suggest-go:hover { color: var(--accent); }
+.suggest-go + .suggest-go::before { content: '·'; margin: 0 6px; color: var(--text-3); }
 
 /* ------------------------------------------------------------- tabs */
 
