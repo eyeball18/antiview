@@ -104,8 +104,37 @@
     setTimeout(() => old.remove(), 220);
   }
 
+  // YouTube's "Ad blockers are not allowed" wall: it pauses the video behind a
+  // dialog with a close button. Close it the same way, and carry on playing.
+  let wallSince = 0;
+  function closeWall(player) {
+    // judged by its dialog: the message element itself can measure 0×0
+    let dialog = null;
+    for (const wall of document.querySelectorAll('ytd-enforcement-message-view-model')) {
+      const d = wall.closest('tp-yt-paper-dialog') || wall.parentElement;
+      if (d && d.getClientRects().length && getComputedStyle(d).display !== 'none') { dialog = d; break; }
+    }
+    if (!dialog) {
+      wallSince = 0;
+      return;
+    }
+    const close = dialog.querySelector('#dismiss-button button, #dismiss-button, button[aria-label="Close"], button[aria-label*="lose"]');
+    if (close) close.click();
+    // the close button didn't do it (or there was none): take the dialog away
+    if (!wallSince) wallSince = Date.now();
+    else if (Date.now() - wallSince > 400) {
+      dialog.remove();
+      document.querySelectorAll('tp-yt-iron-overlay-backdrop').forEach((b) => b.remove());
+      document.body.style.removeProperty('overflow');
+      wallSince = 0;
+    }
+    const v = player?.querySelector('video');
+    if (v && v.paused && !v.ended) v.play().catch(() => {});
+  }
+
   function tick() {
     const player = document.querySelector('#movie_player, .html5-video-player');
+    if (on) closeWall(player);
     if (!player) return;
     if (player !== watched) watch(player);
     const v = player.querySelector('video');
