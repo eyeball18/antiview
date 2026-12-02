@@ -42,38 +42,110 @@
   const SKIP = '.ytp-skip-ad-button, .ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button-slot button';
 
   let on = true;
-  let mutedByUs = false;
+  let inAd = false;        // between an ad starting and the video playing
+  let restored = true;     // sound and speed put back after the last ad
+  let userMuted = false;   // how the sound was before the ad
   let rateBefore = 1;
+  let adSince = 0;
   let watched = null;
+  let card = null;
+
+  // YouTube holds the video back for a few seconds after a skipped ad (timed:
+  // 7-11 s whatever the ad's length, against the full ad when it's watched).
+  // That wait is a black player with a spinner, which looks frozen, so a calm
+  // card covers it instead. It lets every click through to the player.
+  function showCard(player) {
+    if (!card) {
+      card = document.createElement('div');
+      card.setAttribute('aria-live', 'polite');
+      card.style.cssText = [
+        'position:absolute', 'inset:0', 'z-index:59', 'display:flex', 'align-items:center',
+        'justify-content:center', 'background:#000', 'pointer-events:none', 'opacity:0',
+        'transition:opacity .2s ease', 'font:500 15px/1.35 "YouTube Sans",Roboto,system-ui,sans-serif',
+        'color:#f1f1f1'
+      ].join(';');
+      // built node by node: YouTube refuses HTML strings (Trusted Types)
+      const el = (css, text) => {
+        const e = document.createElement('div');
+        e.style.cssText = css;
+        if (text) e.textContent = text;
+        return e;
+      };
+      const box = el('display:flex;flex-direction:column;gap:10px;min-width:200px');
+      const head = el('display:flex;align-items:center;gap:9px');
+      head.append(el('width:8px;height:8px;border-radius:50%;background:#2dd4bf'), el('', 'Ad skipped'));
+      const track = el('height:2px;border-radius:2px;background:#ffffff1f;overflow:hidden');
+      const bar = el('height:100%;width:0;background:#2dd4bf;transition:width 9s cubic-bezier(.2,.6,.3,1)');
+      bar.dataset.bar = '';
+      track.append(bar);
+      box.append(head, el('font-size:13px;font-weight:400;color:#aaa', 'Video starts in a moment'), track);
+      card.append(box);
+    }
+    if (card.parentNode !== player) {
+      player.appendChild(card);
+      card.querySelector('[data-bar]').style.width = '0';
+    }
+    requestAnimationFrame(() => {
+      if (!card.isConnected) return;
+      card.style.opacity = '1';
+      // fills over the usual wait, slowing near the end; never claims a time
+      card.querySelector('[data-bar]').style.width = '92%';
+    });
+  }
+
+  function hideCard() {
+    if (!card?.isConnected) return;
+    const bar = card.querySelector('[data-bar]');
+    bar.style.transition = 'width .15s ease';
+    bar.style.width = '100%';
+    card.style.opacity = '0';
+    const old = card;
+    card = null;
+    setTimeout(() => old.remove(), 220);
+  }
 
   function tick() {
-    if (!on) return;
     const player = document.querySelector('#movie_player, .html5-video-player');
     if (!player) return;
     if (player !== watched) watch(player);
     const v = player.querySelector('video');
-    const ad = player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting');
+    if (!v) return;
+    const ad = on && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
 
-    if (ad && v) {
+    if (ad) {
+      restored = false;
+      if (!inAd) {
+        inAd = true;
+        adSince = Date.now();
+        userMuted = v.muted;
+        rateBefore = v.playbackRate === 16 ? 1 : v.playbackRate || 1;
+      }
+      showCard(player);
+      // YouTube puts its own mute state back on the video, so keep at it
+      if (!v.muted) v.muted = true;
       // Same as holding the right arrow, but all the way: jump to the ad's
-      // last frame and the player moves straight on to the video.
+      // last frame and the player moves on to the next ad or the video.
       if (Number.isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.2) {
         v.currentTime = v.duration - 0.1;
       }
-      player.querySelector(SKIP)?.click();
-      if (!mutedByUs) {
-        rateBefore = v.playbackRate || 1;
-        if (!v.muted) { v.muted = true; mutedByUs = true; }
-        else mutedByUs = 'already';
-      }
-      // only a backup, for an ad whose length isn't known yet or that
-      // refuses the jump: you never hear it either way
+      // only for the moment before the ad's length is known
       if (v.playbackRate !== 16) v.playbackRate = 16;
-    } else if (mutedByUs && v) {
-      // ad over: put sound and speed back the way they were
-      if (mutedByUs === true) v.muted = false;
+      player.querySelector(SKIP)?.click();
+      return;
+    }
+
+    if (!inAd) return;
+    if (!restored) {
+      // Ad over. Sound and speed back now, so the video starts as you left it.
+      restored = true;
       if (v.playbackRate === 16) v.playbackRate = rateBefore;
-      mutedByUs = false;
+      if (v.muted !== userMuted) v.muted = userMuted;
+    }
+    // The card stays until the video is really moving (or 30 s, whatever happens).
+    const moving = v.currentTime > 0.25 && !v.paused && !player.classList.contains('buffering-mode');
+    if (moving || !on || Date.now() - adSince > 30000) {
+      inAd = false;
+      hideCard();
     }
   }
 
@@ -83,13 +155,13 @@
   function watch(player) {
     watched = player;
     new MutationObserver(tick).observe(player, { attributes: true, attributeFilter: ['class'] });
-    for (const type of ['loadedmetadata', 'durationchange', 'playing']) {
+    for (const type of ['loadedmetadata', 'durationchange', 'playing', 'timeupdate', 'volumechange']) {
       player.addEventListener(type, tick, true);
     }
   }
 
   // finds the player after YouTube's page switches, and catches anything missed
-  setInterval(tick, 500);
+  setInterval(tick, 250);
 
   // Switched in the popup: takes effect at once, without a page reload.
   try {
