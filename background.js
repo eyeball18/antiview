@@ -159,6 +159,7 @@ async function doSyncContentScripts() {
         try { await chrome.scripting.updateContentScripts([spec]); } catch { /* give up */ }
       } else {
         console.warn('[Antiview] could not sync', spec.id, err);
+        chrome.storage.local.set({ lastSyncError: `${spec.id}: ${err?.message || err}` }).catch(() => {});
       }
     }
   }
@@ -207,6 +208,16 @@ async function syncAllowRules() {
       ]
     }
   }));
+
+  // YouTube shows its "ad blockers are not allowed" wall the moment one of its
+  // ad requests (doubleclick and the like) fails. So nothing it asks for is
+  // blocked; youtube.js skips the ads instead, which it can't tell apart.
+  rules.push({
+    id: rules.length + 1,
+    priority: ALLOW_PRIORITY,
+    action: { type: 'allow' },
+    condition: { initiatorDomains: ['youtube.com', 'youtube-nocookie.com'] }
+  });
 
   // Everything, on every site: the whole point is that it never comes back.
   for (const domain of blocked) {
@@ -274,6 +285,21 @@ chrome.runtime.onInstalled.addListener(async () => {
   await syncAllowRules();
   reinjectOpenTabs();
 });
+
+// The self-restart doesn't always come with onInstalled, and then a script
+// added in the new version (youtube.js in 1.9.16) is never registered. So the
+// first time each version's worker starts, do the install work anyway.
+(async () => {
+  const version = chrome.runtime.getManifest().version;
+  const { setUpFor } = await chrome.storage.local.get('setUpFor');
+  if (setUpFor === version) return;
+  await chrome.storage.local.set({ setUpFor: version });
+  const current = await chrome.storage.local.get(null);
+  await chrome.storage.local.set({ ...defaults, ...current });
+  await syncContentScripts();
+  await syncAllowRules();
+  reinjectOpenTabs();
+})();
 
 chrome.runtime.onStartup.addListener(() => {
   syncContentScripts();
