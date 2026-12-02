@@ -44,26 +44,31 @@
   let on = true;
   let mutedByUs = false;
   let rateBefore = 1;
+  let watched = null;
 
   function tick() {
     if (!on) return;
     const player = document.querySelector('#movie_player, .html5-video-player');
     if (!player) return;
+    if (player !== watched) watch(player);
     const v = player.querySelector('video');
     const ad = player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting');
 
     if (ad && v) {
+      // Same as holding the right arrow, but all the way: jump to the ad's
+      // last frame and the player moves straight on to the video.
+      if (Number.isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.2) {
+        v.currentTime = v.duration - 0.1;
+      }
       player.querySelector(SKIP)?.click();
       if (!mutedByUs) {
         rateBefore = v.playbackRate || 1;
         if (!v.muted) { v.muted = true; mutedByUs = true; }
         else mutedByUs = 'already';
       }
+      // only a backup, for an ad whose length isn't known yet or that
+      // refuses the jump: you never hear it either way
       if (v.playbackRate !== 16) v.playbackRate = 16;
-      // jump to the end: the player then moves on to the next ad or the video
-      if (Number.isFinite(v.duration) && v.duration > 0 && v.currentTime < v.duration - 0.2) {
-        v.currentTime = v.duration - 0.1;
-      }
     } else if (mutedByUs && v) {
       // ad over: put sound and speed back the way they were
       if (mutedByUs === true) v.muted = false;
@@ -72,7 +77,19 @@
     }
   }
 
-  setInterval(tick, 250);
+  // React the instant an ad starts or its length becomes known, not on the
+  // next timer tick. Media events don't bubble, but they do pass the player
+  // on the way down (capture), so one listener on it covers every <video>.
+  function watch(player) {
+    watched = player;
+    new MutationObserver(tick).observe(player, { attributes: true, attributeFilter: ['class'] });
+    for (const type of ['loadedmetadata', 'durationchange', 'playing']) {
+      player.addEventListener(type, tick, true);
+    }
+  }
+
+  // finds the player after YouTube's page switches, and catches anything missed
+  setInterval(tick, 500);
 
   // Switched in the popup: takes effect at once, without a page reload.
   try {
