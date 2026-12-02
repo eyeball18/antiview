@@ -216,6 +216,7 @@ function render() {
   $('autoMirror').checked = state.autoMirror !== false;
   $('scout').checked = state.scout !== false;
   $('smoothPages').checked = state.smoothPages !== false;
+  $('ytAds').checked = state.ytAds !== false;
 
   renderHero();
   renderHides();
@@ -243,6 +244,7 @@ $('strict').addEventListener('change', (e) => save({ strictMode: e.target.checke
 $('autoMirror').addEventListener('change', (e) => save({ autoMirror: e.target.checked }));
 $('smoothPages').addEventListener('change', (e) => save({ smoothPages: e.target.checked }));
 $('scout').addEventListener('change', (e) => save({ scout: e.target.checked }));
+$('ytAds').addEventListener('change', (e) => save({ ytAds: e.target.checked }));
 
 $('purge').addEventListener('change', async (e) => {
   if (!e.target.checked) {
@@ -311,7 +313,7 @@ $('openStats').addEventListener('click', () => {
 // What a backup carries. Counters and per-episode resume points stay behind:
 // they belong to the browser they were collected in.
 const LIST_KEYS = ['sites', 'blockDomains', 'allowDomains', 'scoutDismissed'];
-const FLAG_KEYS = ['strictMode', 'guardEverywhere', 'autoMirror', 'scout', 'smoothPages'];
+const FLAG_KEYS = ['strictMode', 'guardEverywhere', 'autoMirror', 'scout', 'smoothPages', 'ytAds'];
 
 $('exportBtn').addEventListener('click', async () => {
   const all = await chrome.storage.local.get([...LIST_KEYS, ...FLAG_KEYS, 'userHides', 'player', 'skipByShow']);

@@ -18,6 +18,7 @@ const GUARD_SCRIPT_ID = 'antiview-popup-guard';
 const CLEANER_SCRIPT_ID = 'antiview-cleaner';
 const PLAYER_SCRIPT_ID = 'antiview-player';
 const SCOUT_SCRIPT_ID = 'antiview-scout';
+const YOUTUBE_SCRIPT_ID = 'antiview-youtube';
 
 const defaults = {
   enabled: true,
@@ -26,6 +27,7 @@ const defaults = {
   purgeHistory: false,    // remove blocked popup URLs from browsing history
   autoMirror: true,       // guard hianime.nz on sight because hianime.to is guarded
   scout: true,            // offer to guard unrecognised streaming sites, in page
+  ytAds: true,            // skip YouTube video ads and hide its ad boxes
   sites: DEFAULT_SITES,
   allowDomains: [],       // extra domains a guarded site may open tabs to
   blockDomains: [],       // domains YOU blocked: never loaded, never opened as a tab
@@ -43,7 +45,7 @@ async function getState() {
 // ---------------------------------------------------------------- content scripts
 
 async function doSyncContentScripts() {
-  const { enabled, sites, guardEverywhere, scout } = await getState();
+  const { enabled, sites, guardEverywhere, scout, ytAds } = await getState();
 
   let matches = [];
   let excludeMatches;
@@ -113,6 +115,17 @@ async function doSyncContentScripts() {
       world: 'ISOLATED',
       persistAcrossSessions: true,
       ...(scoutMatches.length ? { excludeMatches: scoutExcludes } : {})
+    },
+    {
+      // YouTube is never guarded (the cleaner hid its thumbnails), so its
+      // ads get a small script of their own. All frames: covers embeds too.
+      id: YOUTUBE_SCRIPT_ID,
+      js: ['src/youtube.js'],
+      matches: enabled && ytAds ? ['*://*.youtube.com/*', '*://*.youtube-nocookie.com/*'] : [],
+      allFrames: true,
+      runAt: 'document_start',
+      world: 'ISOLATED',
+      persistAcrossSessions: true
     }
   ];
 
@@ -318,7 +331,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     guardedTabs.clear();
     syncContentScripts();
   }
-  if (changes.sites || changes.enabled || changes.guardEverywhere || changes.scout) {
+  if (changes.sites || changes.enabled || changes.guardEverywhere || changes.scout || changes.ytAds) {
     guardedTabs.clear();
     syncContentScripts();
   }
@@ -1051,6 +1064,15 @@ chrome.alarms?.create(LOCAL_ALARM, { delayInMinutes: 1, periodInMinutes: 1 });
 async function reinjectOpenTabs() {
   let tabs = [];
   try { tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }); } catch { return; }
+  const { enabled, ytAds } = await getState();
+  if (enabled && ytAds) {
+    for (const tab of tabs) {
+      if (!/^https?:\/\/([^/]*\.)?youtube\.com\//.test(tab.url || '')) continue;
+      try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['src/youtube.js'] });
+      } catch { /* discarded tab */ }
+    }
+  }
   for (const tab of tabs) {
     if (!(await domainOfTab(tab.id))) continue;
     try {
