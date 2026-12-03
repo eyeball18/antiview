@@ -19,6 +19,7 @@ const CLEANER_SCRIPT_ID = 'antiview-cleaner';
 const PLAYER_SCRIPT_ID = 'antiview-player';
 const SCOUT_SCRIPT_ID = 'antiview-scout';
 const YOUTUBE_SCRIPT_ID = 'antiview-youtube';
+const YOUTUBE_MAIN_SCRIPT_ID = 'antiview-youtube-main';
 
 const defaults = {
   enabled: true,
@@ -126,6 +127,16 @@ async function doSyncContentScripts() {
       runAt: 'document_start',
       world: 'ISOLATED',
       persistAcrossSessions: true
+    },
+    {
+      // takes the ads out of YouTube's video data before the player sees them
+      id: YOUTUBE_MAIN_SCRIPT_ID,
+      js: ['src/youtube-main.js'],
+      matches: enabled && ytAds ? ['*://*.youtube.com/*', '*://*.youtube-nocookie.com/*'] : [],
+      allFrames: true,
+      runAt: 'document_start',
+      world: 'MAIN',
+      persistAcrossSessions: true
     }
   ];
 
@@ -211,7 +222,8 @@ async function syncAllowRules() {
 
   // YouTube shows its "ad blockers are not allowed" wall the moment one of its
   // ad requests (doubleclick and the like) fails. So nothing it asks for is
-  // blocked; youtube.js skips the ads instead, which it can't tell apart.
+  // blocked; youtube-main.js takes the ads out of the video data instead, and
+  // youtube.js skips any that still get through.
   rules.push({
     id: rules.length + 1,
     priority: ALLOW_PRIORITY,
@@ -1095,6 +1107,7 @@ async function reinjectOpenTabs() {
     for (const tab of tabs) {
       if (!/^https?:\/\/([^/]*\.)?youtube\.com\//.test(tab.url || '')) continue;
       try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['src/youtube-main.js'], world: 'MAIN' });
         await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, files: ['src/youtube.js'] });
       } catch { /* discarded tab */ }
     }

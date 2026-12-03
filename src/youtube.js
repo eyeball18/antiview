@@ -1,9 +1,8 @@
-// YouTube ads: skips video ads the moment they start and hides the ad boxes in
-// the feed, search and beside the player.
+// YouTube ads: hides the ad boxes in the feed, search and beside the player,
+// and skips any video ad that youtube-main.js couldn't take out first.
 //
 // It doesn't block YouTube's ad requests. YouTube notices that and shows its
-// "ad blockers are not allowed" wall; an ad that plays for a split second
-// muted, then ends, looks like a normal ad to it.
+// "ad blockers are not allowed" wall.
 (() => {
   // on the page, not in this script's world: a copy put in after an Antiview
   // restart sees the one already running and leaves it to it
@@ -133,7 +132,11 @@
   }
 
   function tick() {
-    const player = document.querySelector('#movie_player, .html5-video-player');
+    // the page can hold more than one player (hover previews, Shorts): follow
+    // the one with the ad
+    const players = [...document.querySelectorAll('.html5-video-player')];
+    const player = players.find((p) => p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting')) ||
+      (inAd && watched?.isConnected ? watched : null) || document.querySelector('#movie_player') || players[0];
     if (on) closeWall(player);
     if (!player) return;
     if (player !== watched) watch(player);
@@ -181,8 +184,11 @@
   // React the instant an ad starts or its length becomes known, not on the
   // next timer tick. Media events don't bubble, but they do pass the player
   // on the way down (capture), so one listener on it covers every <video>.
+  const wired = new WeakSet();
   function watch(player) {
     watched = player;
+    if (wired.has(player)) return;
+    wired.add(player);
     new MutationObserver(tick).observe(player, { attributes: true, attributeFilter: ['class'] });
     for (const type of ['loadedmetadata', 'durationchange', 'playing', 'timeupdate', 'volumechange']) {
       player.addEventListener(type, tick, true);
