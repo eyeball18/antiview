@@ -67,6 +67,28 @@
   let gestureUntil = 0;
   const gestureAlive = () => Date.now() < gestureUntil;
 
+  // Same site, but still the ad (aniwaves' ad script, 5 Dec):
+  //  - a "relay": this site with the ad's address in its query (?step1=…)
+  //  - a copy of the page you're on: the "tabunder" opens it in a new tab, then
+  //    sends your original tab to the ad. You never need a script for that.
+  const isRelay = (url) => {
+    try {
+      for (const v of new URL(url, location.href).searchParams.values()) {
+        if (/^https?:\/\//i.test(v) && !sameSite(v)) return true;
+      }
+    } catch { /* not a URL */ }
+    return false;
+  };
+  const isThisPage = (url) => {
+    try {
+      const u = new URL(url, location.href);
+      return u.origin === location.origin && u.pathname === location.pathname && u.search === location.search;
+    } catch {
+      return false;
+    }
+  };
+  const fineToOpen = (url) => sameSite(url) && gestureAlive() && !isRelay(url) && !isThisPage(url);
+
   // ---------------------------------------------------------------- 1. window.open
 
   // Ad scripts often chain off the return value (w.document.write(...), w.focus()).
@@ -99,7 +121,7 @@
   const nativeOpen = window.open;
   const guardedOpen = function (url, target, features) {
     // Allow only same-site navigations that follow a real user click.
-    if (url && sameSite(url) && gestureAlive()) {
+    if (url && fineToOpen(url)) {
       return nativeOpen.call(window, url, target, features);
     }
     report('popup', url || '(blank)');
@@ -338,6 +360,40 @@
     }, true);
   }
 
+  // ---------------------------------------------------------------- 4c. tab sent to the ad
+  //
+  // The other half of the tabunder: right after your click, the ad script sends
+  // this tab to the ad (location.href = …), while the page went to a new tab.
+  // A link you click is "user initiated" and passes; a script sending the page
+  // to another site within 2 s of a click is the ad. Same site always passes,
+  // and so does the link you clicked: some sites open every link by script
+  // (aniwaves does), and that is still where you meant to go.
+  let lastPress = 0;
+  let lastLink = '';
+  const noHash = (u) => { try { const x = new URL(u, location.href); x.hash = ''; return x.href; } catch { return ''; } };
+  for (const type of ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'click']) {
+    window.addEventListener(type, (e) => {
+      if (!e.isTrusted) return;
+      lastPress = Date.now();
+      const a = e.target?.closest?.('a[href]');
+      if (type !== 'click' || a) lastLink = a ? noHash(a.href) : '';
+    }, true);
+  }
+  try {
+    if (window === window.top && window.navigation) {
+      window.navigation.addEventListener('navigate', (e) => {
+        if (!e.cancelable || e.userInitiated || e.hashChange || e.downloadRequest) return;
+        if (e.navigationType !== 'push' && e.navigationType !== 'replace') return;
+        const url = e.destination?.url || '';
+        if (!/^https?:/i.test(url) || sameSite(url)) return;
+        if (Date.now() - lastPress > 2000) return;
+        if (lastLink && noHash(url) === lastLink) return;
+        e.preventDefault();
+        report('popup', url);
+      });
+    }
+  } catch { /* no Navigation API: nothing to add */ }
+
   // Right-click on a link nearly always precedes "Open link in new tab", which
   // fires no JS event at all — so record the intent when the menu opens.
   window.addEventListener('contextmenu', (e) => {
@@ -414,9 +470,21 @@
   const nativeSubmit = HTMLFormElement.prototype.submit;
   HTMLFormElement.prototype.submit = function () {
     const t = this.getAttribute('target') || '';
-    if (t && t !== '_self' && t !== '_top' && t !== '_parent' && !(sameSite(this.action || location.href) && gestureAlive())) {
-      report('popup', this.action);
-      return;
+    if (t && t !== '_self' && t !== '_top' && t !== '_parent') {
+      // the address it would open: a GET form puts its fields in the query
+      let url = this.action || location.href;
+      try {
+        if ((this.method || 'get').toLowerCase() === 'get') {
+          const u = new URL(url, location.href);
+          u.search = '';
+          for (const el of this.elements) if (el.name) u.searchParams.append(el.name, el.value);
+          url = u.href;
+        }
+      } catch { /* keep the action */ }
+      if (!fineToOpen(url)) {
+        report('popup', url);
+        return;
+      }
     }
     return nativeSubmit.call(this);
   };
