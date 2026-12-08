@@ -5,6 +5,7 @@
 //   3. keep per-site block counters for the toolbar badge
 
 import {
+  AD_SHAPES,
   DEFAULT_SITES,
   GLOBAL_EXCLUDES,
   PLAYER_HOSTS,
@@ -241,6 +242,33 @@ async function syncAllowRules() {
     });
   }
 
+  // Everything up to here has to work; what follows is extra blocking that may
+  // be dropped if Chrome refuses it.
+  const core = [...rules];
+
+  // ad scripts recognised by the shape of their address, on guarded sites only
+  const guarded = [...new Set(sites.map(cleanDomain))].filter((d) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d));
+  for (const { regex, types } of guarded.length ? AD_SHAPES : []) {
+    // one refused regex would take every rule in the update down with it
+    const ok = await chrome.declarativeNetRequest.isRegexSupported({ regex, isCaseSensitive: false });
+    if (!ok.isSupported) {
+      console.warn('[Antiview] ad shape refused', regex, ok.reason);
+      continue;
+    }
+    rules.push({
+      id: rules.length + 1,
+      priority: 2,
+      action: { type: 'block' },
+      condition: {
+        regexFilter: regex,
+        isUrlFilterCaseSensitive: false,
+        initiatorDomains: guarded,
+        domainType: 'thirdParty',
+        resourceTypes: types
+      }
+    });
+  }
+
   // ~3,500 ad and tracker hosts from Peter Lowe's list (rules/hosts-pgl.txt,
   // the list uBlock Origin enables by default), as ONE rule: requestDomains
   // covers each host and its subdomains. The allow rules above still win.
@@ -268,13 +296,13 @@ async function syncAllowRules() {
     });
   } catch (err) {
     console.warn('[Antiview] could not sync allow rules', err);
-    // Never let the big host list cost the allow rules that keep players working.
-    if (hosts.length) {
+    // Never let the extra blocking cost the allow rules that keep players working.
+    if (rules.length > core.length) {
       try {
         const existing = await chrome.declarativeNetRequest.getDynamicRules();
         await chrome.declarativeNetRequest.updateDynamicRules({
           removeRuleIds: existing.map((r) => r.id),
-          addRules: rules.slice(0, -1)
+          addRules: core
         });
       } catch { /* nothing more to try */ }
     }

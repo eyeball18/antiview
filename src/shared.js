@@ -45,6 +45,18 @@ export const PLAYER_HOSTS = [
   'playerx.stream', 'smashystream.com', 'vidplay.site', 'mcloud.bz'
 ];
 
+// Ad scripts on anime sites, by the shape of their address: the domains change
+// every few weeks, the shapes don't. Only applied to requests a guarded site
+// makes to another site, so the rest of the web is never affected.
+export const AD_SHAPES = [
+  // Monetag's loader: https://llvpn.com/tag.min.js
+  { regex: '^https?://[^/]+/tag\\.min\\.js([?#]|$)', types: ['script'] },
+  // Monetag asking for an ad, by zone number: https://luugy.com/5/12450056/?...
+  { regex: '^https?://[^/]+/[0-9]+/[0-9]{7,}/?([?#]|$)', types: ['script', 'xmlhttprequest', 'ping', 'other'] },
+  // popunder loader: https://ur.lubbardshauled.com/rTL6Yqu4jTzwnkgV/120954
+  { regex: '^https?://[a-z]+\\.[a-z]+\\.[a-z]+/[a-z0-9]{10,}/[0-9]{5,}/?$', types: ['script'] }
+];
+
 // In "guard every site" mode these are left alone — they use window.open for
 // legitimate sign-in popups and payment flows that the guard would break.
 export const GLOBAL_EXCLUDES = [

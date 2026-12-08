@@ -21,6 +21,10 @@ const CASES = [
   ['https://best.aliexpress.com/', false],
   ['https://popads.net/lib/pop.js', true],
   ['https://www.googlesyndication.com/pagead/js/adsbygoogle.js', true],
+  // aniwave.si, 8 Dec 2026
+  ['https://llvpn.com/tag.min.js', true],
+  ['https://luugy.com/5/12450056/?oo=1&js_build=x', true],
+  ['https://ur.lubbardshauled.com/rTL6Yqu4jTzwnkgV/120954', true],
   // --- must be blocked: heuristic shapes -----------------------------------
   ['https://qwertyuiopas.xyz/', true],
   ['https://randomjunkdomain.click/', true],
@@ -114,4 +118,31 @@ if (collisions.length) {
   console.log(`  none of the ${EMBED_URLS.length} embed URLs match a block rule`);
 }
 
-process.exit(failures ? 1 : 0);
+// ---------------------------------------------------------------- ad shapes
+//
+// The shape rules (src/shared.js) on made-up domains, so a pass can't come from
+// the domain list above. At runtime: guarded sites only, third-party only.
+const SHAPE_CASES = [
+  ['script', 'https://brandnewname.net/tag.min.js', true],
+  ['xmlhttprequest', 'https://brandnewname.net/5/99887766/?oo=1', true],
+  ['script', 'https://xy.somethingelse.com/aB3xK9dQzLmN12/136833', true],
+  // things these sites really load
+  ['script', 'https://aniwave.si/wp-content/themes/dramastream/assets/js/tabs.js?ver=2.2.2', false],
+  ['script', 'https://ssl.p.jwpcdn.com/player/v/8.49.5/jwplayer.js', false],
+  ['script', 'https://asset-cdn.vdohide.com/player.min.js', false],
+  ['script', 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js', false],
+  ['script', 'https://www.googletagmanager.com/gtag/js?id=G-1', false],
+  ['xmlhttprequest', 'https://cdn.example.net/5/12345678/seg-1.ts', false],
+  ['xmlhttprequest', 'https://api.example.net/episodes/12345678', false],
+  ['script', 'https://player.example.com/aB3xK9dQzLmN12/player.js', false]
+];
+
+import(require('url').pathToFileURL(path.join(__dirname, '..', 'src', 'shared.js'))).then(({ AD_SHAPES }) => {
+  console.log('\nad shapes:');
+  for (const [type, url, shouldBlock] of SHAPE_CASES) {
+    const blocked = AD_SHAPES.some((s) => s.types.includes(type) && new RegExp(s.regex, 'i').test(url));
+    if (blocked !== shouldBlock) failures++;
+    console.log(`${blocked === shouldBlock ? 'ok  ' : 'FAIL'}  ${blocked ? 'blocked' : 'allowed'} ${url}`);
+  }
+  process.exit(failures ? 1 : 0);
+});

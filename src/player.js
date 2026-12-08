@@ -675,9 +675,13 @@
 
     // 3. A plain control whose whole text is a dub label.
     const labels = ['dub', 'dubbed', 'english dub', 'eng dub'];
+    const isLabel = (el) => labels.includes(ownText(el).toLowerCase());
     const hits = deepAll('a, button, li, div, span').filter((el) => {
-      if (el.childElementCount > 1 || !visible(el)) return false;
-      return labels.includes(ownText(el).toLowerCase());
+      if (el.childElementCount > 1 || !visible(el) || !isLabel(el)) return false;
+      // Not the "Dub" badge on another show's card (aniwave.si: it opened that
+      // show instead of your episode), and not a "Dub" link in the site's menu.
+      const link = el.closest('a[href]');
+      return !(link && !isLabel(link)) && !el.closest('nav, header, footer');
     });
     // most specific (fewest descendants) wins
     const hit = hits.sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];

@@ -51,6 +51,11 @@ const AD_DOMAINS = [
   // would break normal use; the affiliate hop (20rm.com) is the actual culprit,
   // and the tab backstop closes whatever the chain finally lands on.
 
+  // aniwave.si, 8 Dec 2026: Monetag's loader and ad server, and a popunder loader
+  'llvpn.com', 'luugy.com', 'lubbardshauled.com',
+  // were added to adnets.json by hand in 1.9.1; here so a re-run keeps them
+  'acscdn.com', 'onclickperformance.com',
+
   // more networks common on streaming/piracy mirrors
   'adskeeper.com', 'adskeeper.co.uk', 'adnium.com', 'adpushup.com',
   'adnimation.com', 'adsyield.com', 'adtng.com', 'adtval.com',
