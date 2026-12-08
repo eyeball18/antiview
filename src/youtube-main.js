@@ -10,6 +10,9 @@
   Object.defineProperty(window, MARK, { value: true });
 
   const KEYS = ['adPlacements', 'adSlots', 'playerAds'];
+  // Leave the "ad blockers are not allowed" wall (auxiliaryUi.messageRenderers)
+  // in the data: without it YouTube won't play the video at all ("Something
+  // went wrong", tried 8 Dec 2026). youtube.js closes it instead.
 
   function strip(o) {
     if (!o || typeof o !== 'object') return o;

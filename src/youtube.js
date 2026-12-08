@@ -106,7 +106,17 @@
   // YouTube's "Ad blockers are not allowed" wall: it pauses the video behind a
   // dialog with a close button. Close it the same way, and carry on playing.
   let wallSince = 0;
+  let wallAt = 0;          // when a wall was last on screen
+  let inputAt = 0;         // your last click or key press
+  for (const type of ['pointerdown', 'keydown']) {
+    window.addEventListener(type, (e) => { if (e.isTrusted) inputAt = Date.now(); }, true);
+  }
+
   function closeWall(player) {
+    const resume = () => {
+      const v = player?.querySelector('video');
+      if (v && v.paused && !v.ended) v.play().catch(() => {});
+    };
     // judged by its dialog: the message element itself can measure 0×0
     let dialog = null;
     for (const wall of document.querySelectorAll('ytd-enforcement-message-view-model')) {
@@ -115,8 +125,12 @@
     }
     if (!dialog) {
       wallSince = 0;
+      // YouTube's pause can land after the wall is already closed. Undo it,
+      // unless you touched something since: then the pause may be yours.
+      if (Date.now() - wallAt < 2000 && inputAt < wallAt) resume();
       return;
     }
+    wallAt = Date.now();
     const close = dialog.querySelector('#dismiss-button button, #dismiss-button, button[aria-label="Close"], button[aria-label*="lose"]');
     if (close) close.click();
     // the close button didn't do it (or there was none): take the dialog away
@@ -127,8 +141,7 @@
       document.body.style.removeProperty('overflow');
       wallSince = 0;
     }
-    const v = player?.querySelector('video');
-    if (v && v.paused && !v.ended) v.play().catch(() => {});
+    resume();
   }
 
   function tick() {

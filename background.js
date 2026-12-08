@@ -21,6 +21,10 @@ const PLAYER_SCRIPT_ID = 'antiview-player';
 const SCOUT_SCRIPT_ID = 'antiview-scout';
 const YOUTUBE_SCRIPT_ID = 'antiview-youtube';
 const YOUTUBE_MAIN_SCRIPT_ID = 'antiview-youtube-main';
+// Off since 8 Dec 2026: YouTube notices the ads being taken out and refuses to
+// play videos ("Video playback is blocked"), so they paused, stayed black or
+// skipped one after another. While this is false Antiview does nothing there.
+const YOUTUBE_READY = false;
 
 const defaults = {
   enabled: true,
@@ -47,7 +51,8 @@ async function getState() {
 // ---------------------------------------------------------------- content scripts
 
 async function doSyncContentScripts() {
-  const { enabled, sites, guardEverywhere, scout, ytAds } = await getState();
+  const { enabled, sites, guardEverywhere, scout, ...state } = await getState();
+  const ytAds = YOUTUBE_READY && state.ytAds;
 
   let matches = [];
   let excludeMatches;
@@ -1131,7 +1136,7 @@ async function reinjectOpenTabs() {
   let tabs = [];
   try { tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }); } catch { return; }
   const { enabled, ytAds } = await getState();
-  if (enabled && ytAds) {
+  if (enabled && ytAds && YOUTUBE_READY) {
     for (const tab of tabs) {
       if (!/^https?:\/\/([^/]*\.)?youtube\.com\//.test(tab.url || '')) continue;
       try {
