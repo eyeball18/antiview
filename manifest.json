@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Anime Ad & Popup Blocker",
-  "version": "1.9.29",
+  "version": "1.9.33",
   "description": "Blocks ads, ad iframes, click-hijack overlays and popup/popunder tabs on free anime streaming sites.",
   "permissions": [
     "declarativeNetRequest",
     "favicon",
     "nativeMessaging",
     "alarms",
+    "debugger",
     "scripting",
     "storage",
     "tabs",

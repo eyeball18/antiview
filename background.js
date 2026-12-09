@@ -21,10 +21,11 @@ const PLAYER_SCRIPT_ID = 'antiview-player';
 const SCOUT_SCRIPT_ID = 'antiview-scout';
 const YOUTUBE_SCRIPT_ID = 'antiview-youtube';
 const YOUTUBE_MAIN_SCRIPT_ID = 'antiview-youtube-main';
-// Off since 8 Dec 2026: YouTube notices the ads being taken out and refuses to
-// play videos ("Video playback is blocked"), so they paused, stayed black or
-// skipped one after another. While this is false Antiview does nothing there.
-const YOUTUBE_READY = false;
+// YouTube blocks the video ("Video playback is blocked") the moment a script
+// takes the ads out of its data, jumps an ad, speeds it up or clicks Skip
+// (8-9 Dec 2026). So Antiview only mutes the ad through the player's own mute
+// and presses Skip with a real click (ytSkip below). False = nothing on YouTube.
+const YOUTUBE_READY = true;
 
 const defaults = {
   enabled: true,
@@ -228,8 +229,7 @@ async function syncAllowRules() {
 
   // YouTube shows its "ad blockers are not allowed" wall the moment one of its
   // ad requests (doubleclick and the like) fails. So nothing it asks for is
-  // blocked; youtube-main.js takes the ads out of the video data instead, and
-  // youtube.js skips any that still get through.
+  // blocked; its ads play muted and Skip is pressed for you (see YOUTUBE_READY).
   rules.push({
     id: rules.length + 1,
     priority: ALLOW_PRIORITY,
@@ -319,9 +319,36 @@ let syncChain = Promise.resolve();
 function syncContentScripts() {
   syncChain = syncChain
     .catch(() => {})
-    .then(() => doSyncContentScripts());
+    .then(() => doSyncContentScripts())
+    // written down for troubleshooting: what is registered after each sync
+    .then(async () => {
+      const ids = (await chrome.scripting.getRegisteredContentScripts()).map((s) => `${s.id}:${s.matches?.length || 0}`);
+      await chrome.storage.local.set({ lastSync: `${new Date().toISOString()} ${ids.join(' ')}` });
+    }, async (err) => {
+      await chrome.storage.local.set({ lastSync: `${new Date().toISOString()} FAILED ${err?.message || err}` });
+      throw err;
+    });
   return syncChain;
 }
+
+// Chrome can lose the registered scripts when a new version loads as the
+// browser starts (9 Dec 2026: the YouTube scripts stayed missing until the
+// next sync). So check, soon after each start and then every minute, that
+// every script that should be there is, and register again if one is not.
+async function ensureScripts() {
+  const { enabled, scout, ytAds } = await getState();
+  if (!enabled) return;
+  const want = [GUARD_SCRIPT_ID, CLEANER_SCRIPT_ID, PLAYER_SCRIPT_ID];
+  if (scout) want.push(SCOUT_SCRIPT_ID);
+  if (YOUTUBE_READY && ytAds) want.push(YOUTUBE_SCRIPT_ID, YOUTUBE_MAIN_SCRIPT_ID);
+  let have;
+  try {
+    have = new Set((await chrome.scripting.getRegisteredContentScripts()).map((s) => s.id));
+  } catch { return; }
+  if (want.some((id) => !have.has(id))) await syncContentScripts();
+}
+setTimeout(ensureScripts, 5000);
+setTimeout(ensureScripts, 20000);
 
 chrome.runtime.onInstalled.addListener(async () => {
   const current = await chrome.storage.local.get(null);
@@ -1125,7 +1152,11 @@ async function checkLocalFiles() {
     if (isNewer(version, chrome.runtime.getManifest().version)) chrome.runtime.reload();
   } catch { /* mid-copy: the next check reads it whole */ }
 }
-chrome.alarms?.onAlarm.addListener((a) => { if (a.name === LOCAL_ALARM) checkLocalFiles(); });
+chrome.alarms?.onAlarm.addListener((a) => {
+  if (a.name !== LOCAL_ALARM) return;
+  checkLocalFiles();
+  ensureScripts();
+});
 chrome.alarms?.create(LOCAL_ALARM, { delayInMinutes: 1, periodInMinutes: 1 });
 
 // After a restart the scripts in already-open tabs are cut off from the
@@ -1158,6 +1189,61 @@ async function reinjectOpenTabs() {
         files: ['src/cleaner.js', 'src/player.js']
       });
     } catch { /* discarded tab, or a page we may not touch */ }
+  }
+}
+
+// ---------------------------------------------------------------- YouTube Skip
+// YouTube blocks the video when a script clicks its Skip button, but takes a
+// real click (both tested 9 Dec 2026). An extension can only click for real
+// through Chrome's debugger, so Antiview attaches for the moment of the click
+// and lets go at once. Chrome shows "Antiview started debugging this browser"
+// meanwhile.
+const YT_SKIP_BUTTON = '.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button';
+const ytSkipping = new Set();
+
+const within = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('timed out')), ms))
+]);
+
+async function ytSkip(tabId) {
+  if (ytSkipping.has(tabId)) return 'busy';
+  ytSkipping.add(tabId);
+  const target = { tabId };
+  const send = (method, params) => within(chrome.debugger.sendCommand(target, method, params), 2000);
+  try {
+    await within(chrome.debugger.attach(target, '1.3'), 2000);
+    // Chrome's bar can push the page about as it appears: let it settle, then
+    // find the button where it is now
+    await new Promise((r) => setTimeout(r, 250));
+    const found = await send('Runtime.evaluate', {
+      expression: `(() => {
+        const player = document.getElementById('movie_player');
+        if (!player || !player.classList.contains('ad-showing') && !player.classList.contains('ad-interrupting')) return null;
+        const b = player.querySelector(${JSON.stringify(YT_SKIP_BUTTON)});
+        if (!b || !b.offsetParent) return null;
+        const r = b.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        return hit && b.contains(hit) ? [x, y] : null;
+      })()`,
+      returnByValue: true
+    });
+    const xy = found?.result?.value;
+    // gone already, or something over it: never click blind, as a click on
+    // the ad itself opens the advertiser's site
+    if (!Array.isArray(xy)) return 'gone';
+    const [x, y] = xy;
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+    return 'clicked';
+  } catch (e) {
+    return `failed: ${String(e?.message || e).slice(0, 80)}`;
+  } finally {
+    // also when attaching timed out: it may still have gone through
+    await chrome.debugger.detach(target).catch(() => {});
+    ytSkipping.delete(tabId);
   }
 }
 
@@ -1368,6 +1454,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await syncContentScripts();
         sendResponse({ ok: true });
         break;
+      case 'antiview:yt-skip': {
+        const { enabled, ytAds } = await getState();
+        const tabId = sender.tab?.id;
+        const ok = YOUTUBE_READY && enabled && ytAds && sender.frameId === 0 && tabId != null &&
+          /^https:\/\/(www\.)?youtube\.com\//.test(sender.tab?.url || '');
+        sendResponse({ result: ok ? await ytSkip(tabId) : 'off' });
+        break;
+      }
       default:
         sendResponse({ ok: false });
     }

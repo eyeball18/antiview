@@ -1,44 +1,51 @@
-// YouTube ads, step one: take the ads out of the video's data before the
-// player reads it. The player then has no ad to play, so nothing is blocked
-// and nothing is skipped, which is what YouTube looks for.
-// youtube.js stays as the backup for any ad that still gets through.
+// YouTube ads, sound: while an ad plays it is muted through the player's own
+// mute (what its mute button does), and your sound comes back with the video.
+// youtube.js has the ad's Skip button pressed as soon as it shows.
 //
-// Runs in the page's own world (it has to change what YouTube's code sees).
+// Nothing else about the ad is touched. Since Dec 2026 YouTube blocks the video
+// outright ("Video playback is blocked...") when the ads are taken out of its
+// data, or a script jumps an ad, speeds it up or clicks Skip (tried 8-9 Dec
+// 2026). The player's own mute is fine (tested 9 Dec 2026).
+//
+// Runs in the page's own world: the player's mute() lives there.
 (() => {
-  const MARK = Symbol.for('antiview.ytMain');
-  if (window[MARK]) return;
-  Object.defineProperty(window, MARK, { value: true });
+  // a fresh copy (after an Antiview restart) takes over from the one before
+  const KEY = Symbol.for('antiview.ytMute');
+  const me = {};
+  window[KEY] = me;
 
-  const KEYS = ['adPlacements', 'adSlots', 'playerAds'];
-  // Leave the "ad blockers are not allowed" wall (auxiliaryUi.messageRenderers)
-  // in the data: without it YouTube won't play the video at all ("Something
-  // went wrong", tried 8 Dec 2026). youtube.js closes it instead.
+  // the popup switch, passed on by youtube.js
+  let off = false;
+  document.addEventListener('antiview:yt-off', () => { off = true; tick(); });
+  document.addEventListener('antiview:yt-on', () => { off = false; tick(); });
 
-  function strip(o) {
-    if (!o || typeof o !== 'object') return o;
-    for (const t of [o, o.playerResponse, o.response?.playerResponse]) {
-      if (!t || typeof t !== 'object') continue;
-      for (const k of KEYS) if (k in t) delete t[k];
+  let mutedByUs = false;
+  let timer = 0;
+
+  function tick() {
+    if (window[KEY] !== me) { clearInterval(timer); return; }
+    const player = document.getElementById('movie_player');
+    if (!player || typeof player.isMuted !== 'function') return;
+    const ad = !off && (player.classList.contains('ad-showing') || player.classList.contains('ad-interrupting'));
+    if (ad) {
+      // once per ad: if you unmute it yourself, it stays as you set it
+      if (!mutedByUs && !player.isMuted()) {
+        player.mute();
+        mutedByUs = true;
+      }
+    } else if (mutedByUs) {
+      mutedByUs = false;
+      if (player.isMuted()) player.unMute();
     }
-    if (Array.isArray(o)) o.forEach(strip);
-    return o;
   }
 
-  // Proxies, so the functions still look like the browser's own to the page.
-  JSON.parse = new Proxy(JSON.parse, {
-    apply: (fn, self, args) => strip(Reflect.apply(fn, self, args))
-  });
-  Response.prototype.json = new Proxy(Response.prototype.json, {
-    apply: (fn, self, args) => Reflect.apply(fn, self, args).then(strip)
-  });
-
-  // The first video's data comes in the page itself: var ytInitialPlayerResponse = {...}
-  let initial;
-  try {
-    Object.defineProperty(window, 'ytInitialPlayerResponse', {
-      configurable: true,
-      get: () => initial,
-      set: (v) => { initial = strip(v); }
-    });
-  } catch { /* already set by the page: the player reads it through JSON.parse anyway */ }
+  // Mute the instant the player turns to an ad, not on the next timer tick.
+  const wired = new WeakSet();
+  function watch() {
+    const player = document.getElementById('movie_player');
+    if (!player || wired.has(player)) return;
+    wired.add(player);
+    new MutationObserver(tick).observe(player, { attributes: true, attributeFilter: ['class'] });
+  }
+  timer = setInterval(() => { watch(); tick(); }, 250);
 })();
